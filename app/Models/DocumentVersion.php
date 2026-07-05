@@ -118,12 +118,18 @@ class DocumentVersion extends Model
             $this->rejected_at = null;
             $this->save();
 
+            // Ensure no other version has status 'approved' (FIX-7)
+            self::where('document_id', $this->document_id)
+                ->where('id', '<>', $this->id)
+                ->where('status', 'approved')
+                ->update(['status' => 'superseded']);
+
             // promote to document current version
             $doc = $this->document()->lockForUpdate()->first();
             if ($doc) {
                 if ($doc->current_version_id && $doc->current_version_id != $this->id) {
                     $old = self::find($doc->current_version_id);
-                    if ($old && $old->status === 'approved') {
+                    if ($old) {
                         $old->status = 'superseded';
                         $old->save();
                     }

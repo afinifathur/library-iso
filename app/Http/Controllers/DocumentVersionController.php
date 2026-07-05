@@ -22,10 +22,15 @@ class DocumentVersionController extends Controller
     public function create(Request $request)
     {
         $document = null;
+        $nextVersionLabel = 'v1';
+        $previousText = '';
         if ($request->filled('document_id')) {
-            $document = Document::find($request->query('document_id'));
+            $document = Document::with('currentVersion')->findOrFail($request->query('document_id'));
+            $nextVersionLabel = $this->normalizeVersionLabel($document);
+            $previousVersion = $document->currentVersion;
+            $previousText = $previousVersion ? ($previousVersion->pasted_text ?? $previousVersion->plain_text ?? '') : '';
         }
-        return view('versions.create', compact('document'));
+        return view('versions.create', compact('document', 'nextVersionLabel', 'previousText'));
     }
 
     /* ------------------------
@@ -122,10 +127,7 @@ class DocumentVersionController extends Controller
 
     // optional publish
     if ($request->input('action') === 'publish' && $this->userHasAnyRole($user, ['director','admin'])) {
-        DB::transaction(function() use ($version, $user, $document) {
-            $version->update(['status'=>'approved','approval_stage'=>'DONE','approved_by'=>$user->id,'approved_at'=>now()]);
-            $document->update(['current_version_id'=>$version->id, 'revision_date'=>now()]);
-        });
+        $version->approveByDirector($user->id);
     }
 
     $this->maybeAudit('version_created', $user->id ?? null, $document->id, $version->id, $request->ip(), [

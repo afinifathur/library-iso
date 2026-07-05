@@ -283,8 +283,14 @@
     @endif
 
     {{-- Hidden metadata fields used by JS --}}
-    <input type="hidden" name="mode" value="{{ old('mode', $defaultUploadType === 'replace' ? 'replace' : 'new') }}">
-    <input type="hidden" name="submit_for" value="{{ old('submit_for', $defaultUploadType === 'replace' ? 'draft' : 'publish') }}">
+    @if(!isset($document))
+        <input type="hidden" name="upload_type" value="new">
+        <input type="hidden" name="mode" value="new">
+        <input type="hidden" name="submit_for" value="publish">
+    @else
+        <input type="hidden" name="mode" value="{{ old('mode', $defaultUploadType === 'replace' ? 'replace' : 'new') }}">
+        <input type="hidden" name="submit_for" value="{{ old('submit_for', $defaultUploadType === 'replace' ? 'draft' : 'publish') }}">
+    @endif
 
     {{-- CARD 1: Informasi Dokumen --}}
     <div class="form-section-card">
@@ -293,7 +299,8 @@
             Informasi Dokumen
         </div>
         <div class="form-grid">
-            {{-- UPLOAD TYPE (New | Replace) --}}
+            {{-- UPLOAD TYPE (New | Replace) - Only shown when editing existing document --}}
+            @if(isset($document))
             <div class="form-group grid-full">
                 <label class="form-group-label">Jenis pengajuan <span class="required-star">*</span></label>
                 <div class="modern-select-wrapper">
@@ -312,6 +319,7 @@
                     Pilih <strong>Dokumen Baru</strong> untuk membuat baseline v1. Pilih <strong>Ganti Versi Lama</strong> untuk membuat versi pengganti sebagai draft yang masuk Draft Container.
                 </div>
             </div>
+            @endif
 
             {{-- CATEGORY --}}
             <div class="form-group">

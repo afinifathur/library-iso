@@ -3,284 +3,774 @@
 @section('title', 'Compare Versions: ' . ($doc->doc_code ?? 'Document'))
 
 @section('content')
-<div class="container mt-4 max-w-6xl mx-auto px-4 pb-12">
-    <!-- Header Navigation Back Link -->
-    <div class="mb-4 flex items-center justify-between">
-        <a href="{{ route('documents.show', $doc->id) }}" class="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-800 transition-colors">
-            <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-            Kembali ke Detail Dokumen
-        </a>
-        <div class="text-xs text-gray-500">
-            Document ID: #{{ $doc->id }}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+    /* Scope all styles under compare-page-container to avoid conflicts */
+    .compare-page-container {
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        background-color: #FAFAFA;
+        color: #111827;
+        padding: 24px;
+        max-width: 1240px;
+        margin: 0 auto;
+        line-height: 1.6;
+        font-size: 15px;
+    }
+
+    .compare-page-container * {
+        box-sizing: border-box;
+    }
+
+    /* Header styling */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #6B7280;
+        text-decoration: none;
+        transition: color 0.2s;
+        margin-bottom: 20px;
+    }
+    .back-link:hover {
+        color: #111827;
+    }
+    .back-link .material-symbols-outlined {
+        font-size: 18px;
+    }
+
+    .compare-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 32px;
+        margin-bottom: 32px;
+    }
+    @media (max-width: 992px) {
+        .compare-header {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 24px;
+        }
+    }
+
+    .compare-header-left {
+        flex: 1;
+    }
+    .compare-title {
+        font-size: 36px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.02em;
+    }
+    .compare-subtitle {
+        font-size: 16px;
+        color: #6B7280;
+        margin: 0;
+    }
+
+    .doc-info-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        min-width: 340px;
+    }
+    @media (max-width: 992px) {
+        .doc-info-card {
+            min-width: 0;
+        }
+    }
+    .doc-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #F3F4F6;
+    }
+    .doc-info-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .doc-info-row:first-child {
+        padding-top: 0;
+    }
+    .doc-info-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #6B7280;
+    }
+    .doc-info-value {
+        font-size: 14px;
+        color: #111827;
+        font-weight: 600;
+    }
+    .code-badge {
+        background: #F3F4F6;
+        border: 1px solid #E5E7EB;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-weight: 600;
+        font-size: 12px;
+    }
+
+    /* Selector Card */
+    .compare-selector-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        margin-bottom: 32px;
+    }
+    .section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0 0 20px 0;
+        letter-spacing: -0.01em;
+    }
+    .selector-form {
+        display: flex;
+        gap: 20px;
+        align-items: flex-end;
+    }
+    @media (max-width: 768px) {
+        .selector-form {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 16px;
+        }
+    }
+    .selector-field {
+        flex: 1;
+    }
+    .field-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #4B5563;
+        margin-bottom: 8px;
+    }
+    .select-wrapper {
+        position: relative;
+    }
+    .modern-select {
+        width: 100%;
+        background-color: #ffffff;
+        border: 1px solid #D1D5DB;
+        border-radius: 8px;
+        padding: 10px 32px 10px 14px;
+        font-size: 14px;
+        color: #111827;
+        appearance: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        outline: none;
+    }
+    .modern-select:focus {
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .select-wrapper::after {
+        content: "";
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 5px solid #6B7280;
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .selector-actions {
+        flex-shrink: 0;
+    }
+    .btn-compare {
+        background-color: #2563EB;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 10px 24px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.1s;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 42px;
+        width: 100%;
+    }
+    .btn-compare:hover {
+        background-color: #1D4ED8;
+    }
+    .btn-compare:active {
+        transform: scale(0.98);
+    }
+
+    /* Version Cards Grid */
+    .version-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+    @media (max-width: 768px) {
+        .version-cards-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .version-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+    }
+    .version-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid #F3F4F6;
+        padding-bottom: 16px;
+        margin-bottom: 16px;
+    }
+    .version-card-meta-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #9CA3AF;
+        letter-spacing: 0.05em;
+        display: block;
+        margin-bottom: 4px;
+    }
+    .version-card-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+    .status-badge-modern {
+        display: inline-flex;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.02em;
+    }
+    .badge-approved {
+        background-color: #DCFCE7;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+    }
+    .badge-submitted {
+        background-color: #DBEAFE;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+    }
+    .badge-draft {
+        background-color: #F3F4F6;
+        color: #4B5563;
+        border: 1px solid #E5E7EB;
+    }
+    .badge-rejected {
+        background-color: #FEE2E2;
+        color: #B91C1C;
+        border: 1px solid #FCA5A5;
+    }
+
+    .version-card-body {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+        flex: 1;
+    }
+    .version-meta-item {
+        display: flex;
+        flex-direction: column;
+    }
+    .meta-label {
+        font-size: 12px;
+        color: #6B7280;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+    .meta-value {
+        font-size: 14px;
+        color: #111827;
+        font-weight: 600;
+    }
+
+    .version-card-footer {
+        border-top: 1px solid #F3F4F6;
+        padding-top: 16px;
+    }
+    .revision-note-box {
+        background-color: #FAFAFA;
+        border: 1px solid #E5E7EB;
+        border-radius: 8px;
+        padding: 12px;
+        font-size: 13px;
+        color: #4B5563;
+        font-style: italic;
+        margin-top: 6px;
+        min-height: 48px;
+    }
+
+    /* Statistics Grid */
+    .stats-section-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 32px;
+    }
+    @media (max-width: 768px) {
+        .stats-section-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .stat-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        text-align: center;
+    }
+    .stat-number {
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+    .stat-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #6B7280;
+    }
+    .stat-added {
+        border-left: 4px solid #10B981;
+    }
+    .stat-added .stat-number {
+        color: #10B981;
+    }
+    .stat-removed {
+        border-left: 4px solid #EF4444;
+    }
+    .stat-removed .stat-number {
+        color: #EF4444;
+    }
+    .stat-modified {
+        border-left: 4px solid #3B82F6;
+    }
+    .stat-modified .stat-number {
+        color: #3B82F6;
+    }
+
+    /* Summary Card */
+    .summary-section-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        margin-bottom: 32px;
+    }
+    .summary-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .summary-empty {
+        font-size: 14px;
+        color: #6B7280;
+        font-style: italic;
+    }
+    .summary-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    .summary-chevron {
+        color: #6366F1;
+        font-size: 18px;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+    .summary-text {
+        font-size: 14px;
+        color: #374151;
+    }
+
+    /* Diff Side-by-side Panes */
+    .diff-container-card {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        margin-bottom: 32px;
+    }
+
+    .diff-side-by-side {
+        display: flex;
+        gap: 16px;
+        margin-top: 16px;
+    }
+    @media (max-width: 768px) {
+        .diff-side-by-side {
+            flex-direction: column;
+        }
+    }
+    .diff-pane {
+        flex: 1;
+        min-width: 0;
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+    .diff-pane-header {
+        background: #F9FAFB;
+        border-bottom: 1px solid #E5E7EB;
+        padding: 12px 16px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #4B5563;
+        letter-spacing: 0.05em;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .diff-pane-body {
+        padding: 16px;
+        overflow-y: auto;
+        max-height: 600px;
+        background: #fafafa;
+    }
+
+    .diff-output-wrapper pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #1f2937;
+        margin: 0;
+    }
+
+    /* Hide insertions on Base column */
+    .diff-base-column ins {
+        display: none !important;
+    }
+    .diff-base-column del {
+        background-color: #FEE2E2 !important;
+        color: #991b1b !important;
+        text-decoration: line-through !important;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-weight: 500;
+    }
+
+    /* Hide deletions on Target column */
+    .diff-target-column del {
+        display: none !important;
+    }
+    .diff-target-column ins {
+        background-color: #DCFCE7 !important;
+        color: #065f46 !important;
+        text-decoration: none !important;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-weight: 500;
+    }
+
+    .no-comparison-box {
+        background: #ffffff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        padding: 48px;
+        text-align: center;
+        color: #6B7280;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .no-comparison-icon {
+        font-size: 48px;
+        color: #D1D5DB;
+        margin-bottom: 16px;
+    }
+    .no-comparison-text {
+        font-size: 15px;
+    }
+</style>
+
+<div class="compare-page-container">
+    <!-- Header -->
+    <div class="compare-header">
+        <div class="compare-header-left">
+            <a href="{{ route('documents.show', $doc->id) }}" class="back-link">
+                <span class="material-symbols-outlined">arrow_back</span>
+                Kembali ke Detail Dokumen
+            </a>
+            <h1 class="compare-title">Compare Versions</h1>
+            <p class="compare-subtitle">Review document revisions before approval.</p>
+        </div>
+        
+        <div class="compare-header-right">
+            <div class="doc-info-card">
+                <div class="doc-info-row">
+                    <span class="doc-info-label">Kode Dokumen</span>
+                    <span class="doc-info-value code-badge">{{ $doc->doc_code ?? '-' }}</span>
+                </div>
+                <div class="doc-info-row">
+                    <span class="doc-info-label">Departemen</span>
+                    <span class="doc-info-value">{{ $doc->department->name ?? '-' }}</span>
+                </div>
+                <div class="doc-info-row">
+                    <span class="doc-info-label">Kategori</span>
+                    <span class="doc-info-value">{{ is_object($doc->category) ? $doc->category->name : ($doc->category ?? '-') }}</span>
+                </div>
+                <div class="doc-info-row">
+                    <span class="doc-info-label">Total Versi</span>
+                    <span class="doc-info-value font-semibold">{{ $versions->count() }} Versi</span>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Document Info Card -->
-    <div class="bg-gradient-to-r from-blue-800 to-indigo-900 rounded-xl shadow-md text-white p-6 mb-6">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <span class="bg-blue-500 text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                    {{ $doc->doc_code ?? 'Document Code' }}
-                </span>
-                <h1 class="text-2xl md:text-3xl font-bold mt-2 tracking-tight">
-                    {{ $doc->title ?? 'Document Title' }}
-                </h1>
-                <p class="text-blue-100 text-sm mt-1 flex items-center gap-2">
-                    @if(isset($doc->department) && $doc->department->name)
-                        <span>Departemen: <strong>{{ $doc->department->name }}</strong></span>
-                    @endif
-                    @if(isset($doc->category))
-                        <span class="opacity-50">|</span>
-                        <span>Kategori: <strong>{{ is_object($doc->category) ? $doc->category->name : $doc->category }}</strong></span>
-                    @endif
-                </p>
-            </div>
-            
-            <div class="flex items-center gap-3">
-                <span class="bg-white/10 backdrop-blur-sm border border-white/20 text-xs rounded-lg px-4 py-2 text-right hidden sm:block">
-                    <div class="opacity-75">Total Revisi</div>
-                    <div class="text-base font-bold">{{ $versions->count() }} Versi</div>
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Dropdown Selector Panel -->
-    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 mb-6">
-        <h2 class="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wider">Pilih Versi Perbandingan</h2>
-        <form id="compareForm" action="{{ route('documents.compare', $doc->id) }}" method="get" class="grid gap-4 md:grid-cols-3 items-end">
-            <div>
-                <label for="v1" class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Base (Versi Lebih Lama)</label>
-                <select id="v1" name="v1" class="mt-1.5 block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" aria-label="Base version">
-                    <option value="">-- Pilih Base (Lebih Lama) --</option>
-                    @foreach($versions as $ver)
-                        <option value="{{ $ver->id }}" @if(optional($ver1)->id == $ver->id) selected @endif
-                            data-status="{{ strtolower($ver->status ?? '') }}"
-                            data-created-at="{{ optional($ver->created_at)->toDateString() }}">
-                            {{ $ver->version_label }} [{{ strtoupper($ver->status ?? 'N/A') }}] — {{ optional($ver->created_at)->format('d M Y') }}
-                        </option>
-                    @endforeach
-                </select>
+    <!-- Dropdown Selector Card -->
+    <div class="compare-selector-card">
+        <h2 class="section-title">Pilih Versi Perbandingan</h2>
+        <form id="compareForm" action="{{ route('documents.compare', $doc->id) }}" method="get" class="selector-form">
+            <div class="selector-field">
+                <label for="v1" class="field-label">Base Version (Versi Lebih Lama)</label>
+                <div class="select-wrapper">
+                    <select id="v1" name="v1" class="modern-select">
+                        <option value="">-- Pilih Base (Lebih Lama) --</option>
+                        @foreach($versions as $ver)
+                            <option value="{{ $ver->id }}" @if(optional($ver1)->id == $ver->id) selected @endif
+                                data-status="{{ strtolower($ver->status ?? '') }}"
+                                data-created-at="{{ optional($ver->created_at)->toDateString() }}">
+                                {{ $ver->version_label }} [{{ strtoupper($ver->status ?? 'N/A') }}] — {{ optional($ver->created_at)->format('d M Y') }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            <div>
-                <label placeholder="v2" for="v2" class="block text-xs font-bold text-gray-500 uppercase tracking-wide">Target (Versi Lebih Baru)</label>
-                <select id="v2" name="v2" class="mt-1.5 block w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" aria-label="Target version">
-                    <option value="">-- Pilih Target (Lebih Baru) --</option>
-                    @foreach($versions as $ver)
-                        <option value="{{ $ver->id }}" @if(optional($ver2)->id == $ver->id) selected @endif
-                            data-status="{{ strtolower($ver->status ?? '') }}"
-                            data-created-at="{{ optional($ver->created_at)->toDateString() }}">
-                            {{ $ver->version_label }} [{{ strtoupper($ver->status ?? 'N/A') }}] — {{ optional($ver->created_at)->format('d M Y') }}
-                        </option>
-                    @endforeach
-                </select>
+            <div class="selector-field">
+                <label for="v2" class="field-label">Target Version (Versi Lebih Baru)</label>
+                <div class="select-wrapper">
+                    <select id="v2" name="v2" class="modern-select">
+                        <option value="">-- Pilih Target (Lebih Baru) --</option>
+                        @foreach($versions as $ver)
+                            <option value="{{ $ver->id }}" @if(optional($ver2)->id == $ver->id) selected @endif
+                                data-status="{{ strtolower($ver->status ?? '') }}"
+                                data-created-at="{{ optional($ver->created_at)->toDateString() }}">
+                                {{ $ver->version_label }} [{{ strtoupper($ver->status ?? 'N/A') }}] — {{ optional($ver->created_at)->format('d M Y') }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
-            <div class="flex gap-2">
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-                    Bandingkan
-                </button>
+            <div class="selector-actions">
+                <button type="submit" class="btn-compare">Bandingkan</button>
             </div>
         </form>
     </div>
 
-    <!-- Comparison Content Area -->
+    <!-- Comparison Results Area -->
     <div id="diffResult">
         @if(isset($ver1) && isset($ver2))
             
-            <!-- Side-by-Side Metadata Cards -->
-            <div class="grid md:grid-cols-2 gap-6 mb-6">
-                <!-- Version A (Base) Card -->
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 hover:border-gray-300 transition-colors">
-                    <div class="flex items-center justify-between border-b pb-3 mb-4">
+            <!-- Side-by-Side Metadata Summary Cards -->
+            <div class="version-cards-grid">
+                <!-- Version A (Base) -->
+                <div class="version-card">
+                    <div class="version-card-header">
                         <div>
-                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">VERSION A (BASE)</span>
-                            <h3 class="text-xl font-bold text-gray-800">{{ $ver1->version_label }}</h3>
+                            <span class="version-card-meta-label">VERSION A (BASE)</span>
+                            <h3 class="version-card-title">{{ $ver1->version_label }}</h3>
                         </div>
                         <div>
                             @php
                                 $status1 = strtolower($ver1->status ?? 'draft');
-                                $badgeColor1 = 'bg-gray-100 text-gray-800 border border-gray-200';
-                                if($status1 === 'approved') $badgeColor1 = 'bg-green-100 text-green-800 border border-green-200';
-                                elseif(in_array($status1, ['submitted', 'pending'])) $badgeColor1 = 'bg-blue-100 text-blue-800 border border-blue-200';
-                                elseif($status1 === 'rejected') $badgeColor1 = 'bg-red-100 text-red-800 border border-red-200';
+                                $badgeClass1 = 'badge-draft';
+                                if($status1 === 'approved') $badgeClass1 = 'badge-approved';
+                                elseif(in_array($status1, ['submitted', 'pending', 'in_progress'])) $badgeClass1 = 'badge-submitted';
+                                elseif($status1 === 'rejected') $badgeClass1 = 'badge-rejected';
                             @endphp
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full uppercase {{ $badgeColor1 }}">
-                                {{ $ver1->status ?? 'N/A' }}
+                            <span class="status-badge-modern {{ $badgeClass1 }}">
+                                {{ strtoupper($ver1->status ?? 'N/A') }}
                             </span>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-sm mb-4">
-                        <div>
-                            <span class="text-xs text-gray-400 block">Dibuat Oleh</span>
-                            <span class="font-medium text-gray-700">{{ $ver1CreatorName }}</span>
+                    <div class="version-card-body">
+                        <div class="version-meta-item">
+                            <span class="meta-label">Created By</span>
+                            <span class="meta-value">{{ $ver1CreatorName }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Tanggal Dibuat</span>
-                            <span class="font-medium text-gray-700">{{ optional($ver1->created_at)->format('d M Y, H:i') ?? '-' }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Created Date</span>
+                            <span class="meta-value">{{ optional($ver1->created_at)->format('d M Y, H:i') ?? '-' }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Disetujui Oleh</span>
-                            <span class="font-medium text-gray-700">{{ $ver1ApproverName }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Approved By</span>
+                            <span class="meta-value">{{ $ver1ApproverName }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Tanggal Disetujui</span>
-                            <span class="font-medium text-gray-700">{{ $ver1->approved_at ? optional($ver1->approved_at)->format('d M Y, H:i') : 'N/A' }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Approved Date</span>
+                            <span class="meta-value">{{ $ver1->approved_at ? optional($ver1->approved_at)->format('d M Y, H:i') : 'N/A' }}</span>
                         </div>
                     </div>
 
-                    <div class="border-t pt-3">
-                        <span class="text-xs text-gray-400 block mb-1">Catatan Revisi</span>
-                        <div class="bg-gray-50 rounded-lg p-3 text-xs text-gray-600 border italic">
+                    <div class="version-card-footer">
+                        <span class="meta-label">Revision Note</span>
+                        <div class="revision-note-box">
                             {{ $ver1->change_note ?: 'Tidak ada catatan revisi.' }}
                         </div>
                     </div>
                 </div>
 
-                <!-- Version B (Target) Card -->
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 hover:border-gray-300 transition-colors">
-                    <div class="flex items-center justify-between border-b pb-3 mb-4">
+                <!-- Version B (Target) -->
+                <div class="version-card">
+                    <div class="version-card-header">
                         <div>
-                            <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">VERSION B (TARGET)</span>
-                            <h3 class="text-xl font-bold text-gray-800">{{ $ver2->version_label }}</h3>
+                            <span class="version-card-meta-label">VERSION B (TARGET)</span>
+                            <h3 class="version-card-title">{{ $ver2->version_label }}</h3>
                         </div>
                         <div>
                             @php
                                 $status2 = strtolower($ver2->status ?? 'draft');
-                                $badgeColor2 = 'bg-gray-100 text-gray-800 border border-gray-200';
-                                if($status2 === 'approved') $badgeColor2 = 'bg-green-100 text-green-800 border border-green-200';
-                                elseif(in_array($status2, ['submitted', 'pending'])) $badgeColor2 = 'bg-blue-100 text-blue-800 border border-blue-200';
-                                elseif($status2 === 'rejected') $badgeColor2 = 'bg-red-100 text-red-800 border border-red-200';
+                                $badgeClass2 = 'badge-draft';
+                                if($status2 === 'approved') $badgeClass2 = 'badge-approved';
+                                elseif(in_array($status2, ['submitted', 'pending', 'in_progress'])) $badgeClass2 = 'badge-submitted';
+                                elseif($status2 === 'rejected') $badgeClass2 = 'badge-rejected';
                             @endphp
-                            <span class="text-xs font-bold px-2.5 py-1 rounded-full uppercase {{ $badgeColor2 }}">
-                                {{ $ver2->status ?? 'N/A' }}
+                            <span class="status-badge-modern {{ $badgeClass2 }}">
+                                {{ strtoupper($ver2->status ?? 'N/A') }}
                             </span>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-y-3 gap-x-4 text-sm mb-4">
-                        <div>
-                            <span class="text-xs text-gray-400 block">Dibuat Oleh</span>
-                            <span class="font-medium text-gray-700">{{ $ver2CreatorName }}</span>
+                    <div class="version-card-body">
+                        <div class="version-meta-item">
+                            <span class="meta-label">Created By</span>
+                            <span class="meta-value">{{ $ver2CreatorName }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Tanggal Dibuat</span>
-                            <span class="font-medium text-gray-700">{{ optional($ver2->created_at)->format('d M Y, H:i') ?? '-' }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Created Date</span>
+                            <span class="meta-value">{{ optional($ver2->created_at)->format('d M Y, H:i') ?? '-' }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Disetujui Oleh</span>
-                            <span class="font-medium text-gray-700">{{ $ver2ApproverName }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Approved By</span>
+                            <span class="meta-value">{{ $ver2ApproverName }}</span>
                         </div>
-                        <div>
-                            <span class="text-xs text-gray-400 block">Tanggal Disetujui</span>
-                            <span class="font-medium text-gray-700">{{ $ver2->approved_at ? optional($ver2->approved_at)->format('d M Y, H:i') : 'N/A' }}</span>
+                        <div class="version-meta-item">
+                            <span class="meta-label">Approved Date</span>
+                            <span class="meta-value">{{ $ver2->approved_at ? optional($ver2->approved_at)->format('d M Y, H:i') : 'N/A' }}</span>
                         </div>
                     </div>
 
-                    <div class="border-t pt-3">
-                        <span class="text-xs text-gray-400 block mb-1">Catatan Revisi</span>
-                        <div class="bg-gray-50 rounded-lg p-3 text-xs text-gray-600 border italic">
+                    <div class="version-card-footer">
+                        <span class="meta-label">Revision Note</span>
+                        <div class="revision-note-box">
                             {{ $ver2->change_note ?: 'Tidak ada catatan revisi.' }}
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Statistics Panel & Executive Summary Card -->
-            <div class="grid md:grid-cols-3 gap-6 mb-6">
-                <!-- Statistics Card -->
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 md:col-span-1 flex flex-col justify-between">
-                    <h3 class="text-sm font-bold text-gray-700 mb-4 uppercase tracking-wider">Statistik Perubahan</h3>
-                    <div class="space-y-4">
-                        <div class="flex items-center justify-between border-b pb-2">
-                            <span class="text-sm font-medium text-gray-500">Kata Ditambahkan</span>
-                            <span class="inline-flex items-center bg-green-50 text-green-700 px-2.5 py-0.5 rounded-full text-sm font-bold border border-green-200">
-                                +{{ $stats['added_words'] ?? 0 }}
-                            </span>
-                        </div>
-                        <div class="flex items-center justify-between border-b pb-2">
-                            <span class="text-sm font-medium text-gray-500">Kata Dihapus</span>
-                            <span class="inline-flex items-center bg-red-50 text-red-700 px-2.5 py-0.5 rounded-full text-sm font-bold border border-red-200">
-                                -{{ $stats['removed_words'] ?? 0 }}
-                            </span>
-                        </div>
-                        <div class="flex items-center justify-between pb-2">
-                            <span class="text-sm font-medium text-gray-500">Blok Dimodifikasi</span>
-                            <span class="inline-flex items-center bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full text-sm font-bold border border-blue-200">
-                                ~{{ $stats['modified_blocks'] ?? 0 }}
-                            </span>
-                        </div>
-                    </div>
+            <!-- Statistics Grid -->
+            <div class="stats-section-grid">
+                <div class="stat-card stat-added">
+                    <div class="stat-number">+{{ $stats['added_words'] ?? 0 }}</div>
+                    <div class="stat-label">Words Added</div>
                 </div>
-
-                <!-- Executive Summary Bullet Points -->
-                <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 md:col-span-2">
-                    <h3 class="text-sm font-bold text-gray-700 mb-3 uppercase tracking-wider">Ringkasan Perubahan Utama (Otomatis)</h3>
-                    <ul class="space-y-2">
-                        @if(empty($summary))
-                            <li class="text-sm text-gray-500 italic">Tidak ditemukan perubahan signifikan.</li>
-                        @else
-                            @foreach($summary as $bullet)
-                                <li class="text-sm text-gray-600 flex items-start">
-                                    <svg class="w-4 h-4 mr-2 text-indigo-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg>
-                                    <span>{{ $bullet }}</span>
-                                </li>
-                            @endforeach
-                        @endif
-                    </ul>
+                <div class="stat-card stat-removed">
+                    <div class="stat-number">-{{ $stats['removed_words'] ?? 0 }}</div>
+                    <div class="stat-label">Words Removed</div>
+                </div>
+                <div class="stat-card stat-modified">
+                    <div class="stat-number">~{{ $stats['modified_blocks'] ?? 0 }}</div>
+                    <div class="stat-label">Modified Blocks</div>
                 </div>
             </div>
 
-            <!-- Diff Content View -->
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-5 overflow-hidden">
-                <div class="flex items-center justify-between border-b pb-3 mb-4">
-                    <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider">Perbandingan Teks Dokumen</h3>
-                    <div class="text-xs text-gray-400">
-                        {{ $ver1->version_label }} vs {{ $ver2->version_label }}
-                    </div>
+            <!-- Change Summary Card -->
+            <div class="summary-section-card">
+                <h3 class="section-title">Ringkasan Perubahan Utama (Otomatis)</h3>
+                <div class="summary-list">
+                    @if(empty($summary))
+                        <div class="summary-empty">Tidak ditemukan perubahan signifikan.</div>
+                    @else
+                        @foreach($summary as $bullet)
+                            <div class="summary-item">
+                                <span class="material-symbols-outlined summary-chevron">chevron_right</span>
+                                <span class="summary-text">{{ $bullet }}</span>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
+            </div>
 
-                <style>
-                    /* Custom visual enhancement for jfcherng/php-diff HTML */
-                    .diff-output-wrapper pre {
-                        white-space: pre-wrap;
-                        word-wrap: break-word;
-                        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace;
-                        font-size: 13px;
-                        line-height: 1.6;
-                        color: #1f2937;
-                    }
-                    .diff-output-wrapper ins {
-                        background-color: #d1fae5;
-                        color: #065f46;
-                        text-decoration: none;
-                        padding: 0.125rem 0.25rem;
-                        border-radius: 0.25rem;
-                        border: 1px solid #a7f3d0;
-                        font-weight: 500;
-                    }
-                    .diff-output-wrapper del {
-                        background-color: #fee2e2;
-                        color: #991b1b;
-                        text-decoration: none;
-                        padding: 0.125rem 0.25rem;
-                        border-radius: 0.25rem;
-                        border: 1px solid #fca5a5;
-                        font-weight: 500;
-                    }
-                </style>
+            <!-- Side-by-Side Diff Panes -->
+            <div class="diff-container-card">
+                <h3 class="section-title">Perbandingan Teks Dokumen</h3>
+                <div class="diff-side-by-side">
+                    <!-- Left Column: Base Version -->
+                    <div class="diff-pane diff-base-pane">
+                        <div class="diff-pane-header">
+                            <span>BASE: {{ $ver1->version_label }}</span>
+                            <span class="status-badge-modern {{ $badgeClass1 }}">{{ strtoupper($ver1->status ?? 'N/A') }}</span>
+                        </div>
+                        <div class="diff-pane-body">
+                            <div class="diff-output-wrapper">
+                                <pre class="diff-output diff-base-column">@if(!empty($diffHtml)) {!! $diffHtml !!} @elseif(!empty($diff)) {!! $diff !!} @else<span class="text-gray-400 italic">- tidak ada perbandingan -</span>@endif</pre>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="diff-output-wrapper bg-gray-50 rounded-xl p-5 border border-gray-150 overflow-auto max-h-[600px]">
-                    <pre class="diff-output">@if(!empty($diffHtml)) {!! $diffHtml !!} @elseif(!empty($diff)) {!! $diff !!} @else<span class="text-gray-400 italic">- tidak ada perbandingan -</span>@endif</pre>
+                    <!-- Right Column: Target Version -->
+                    <div class="diff-pane diff-target-pane">
+                        <div class="diff-pane-header">
+                            <span>TARGET: {{ $ver2->version_label }}</span>
+                            <span class="status-badge-modern {{ $badgeClass2 }}">{{ strtoupper($ver2->status ?? 'N/A') }}</span>
+                        </div>
+                        <div class="diff-pane-body">
+                            <div class="diff-output-wrapper">
+                                <pre class="diff-output diff-target-column">@if(!empty($diffHtml)) {!! $diffHtml !!} @elseif(!empty($diff)) {!! $diff !!} @else<span class="text-gray-400 italic">- tidak ada perbandingan -</span>@endif</pre>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
         @else
-            <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-8 text-center text-sm text-gray-500">
-                <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"/></svg>
-                Pilih dua versi untuk menampilkan laporan perbandingan.
+            <!-- Placeholder state -->
+            <div class="no-comparison-box">
+                <span class="material-symbols-outlined no-comparison-icon">difference</span>
+                <div class="no-comparison-text">Pilih dua versi untuk menampilkan laporan perbandingan.</div>
             </div>
         @endif
     </div>
@@ -343,6 +833,31 @@ document.addEventListener('DOMContentLoaded', function () {
             alert('Pilih dua versi yang berbeda untuk membandingkan.');
         }
     });
+
+    // Synchronize scrolling of both side-by-side panes
+    const basePaneBody = document.querySelector('.diff-base-pane .diff-pane-body');
+    const targetPaneBody = document.querySelector('.diff-target-pane .diff-pane-body');
+
+    if (basePaneBody && targetPaneBody) {
+        let isSyncingBase = false;
+        let isSyncingTarget = false;
+
+        basePaneBody.onscroll = function() {
+            if (!isSyncingTarget) {
+                isSyncingBase = true;
+                targetPaneBody.scrollTop = basePaneBody.scrollTop;
+                isSyncingBase = false;
+            }
+        };
+
+        targetPaneBody.onscroll = function() {
+            if (!isSyncingBase) {
+                isSyncingTarget = true;
+                basePaneBody.scrollTop = basePaneBody.scrollTop;
+                isSyncingTarget = false;
+            }
+        };
+    }
 });
 </script>
 @endsection

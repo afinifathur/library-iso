@@ -76,7 +76,14 @@
 
                         <td>{{ \Illuminate\Support\Str::limit($title, 120) }}</td>
                         <td>{{ $dept }}</td>
-                        <td>{{ $versionLabel }}</td>
+                        <td>
+                            {{ $versionLabel }}
+                            @if(!empty($v->approval_stage))
+                                <span class="badge" style="font-size: 11px; padding: 2px 6px; background-color: #E5E7EB; color: #4B5563; border-radius: 4px; margin-left: 4px; font-weight: 600;">
+                                    {{ $v->approval_stage }}
+                                </span>
+                            @endif
+                        </td>
                         <td>{{ $creatorDisplay }}</td>
                         <td>{{ $when }}</td>
 

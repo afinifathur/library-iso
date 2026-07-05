@@ -63,6 +63,7 @@
                         {{-- Delete (keputusan: tetap POST supaya sesuai route yang ada) --}}
                         <form action="{{ route('drafts.destroy', $v->id) }}" method="POST" style="display:inline" onsubmit="return confirm('Hapus draft?')">
                             @csrf
+                            @method('DELETE')
                             <button class="btn btn-danger" type="submit"><span class="material-symbols-outlined" style="font-size:16px;">delete</span> Delete</button>
                         </form>
                     @endif

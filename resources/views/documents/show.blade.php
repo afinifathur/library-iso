@@ -221,7 +221,7 @@
         @endif
 
         @if(Route::has('documents.compare'))
-          <a class="btn" href="{{ route('documents.compare', $document->id ?? 0) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; transition: background 0.2s;">
+          <a class="btn" href="{{ route('documents.compare', $document->id ?? 0) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155 !important; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; transition: background 0.2s;">
             <span class="material-symbols-outlined" style="font-size: 18px;">difference</span> Compare Engine
           </a>
         @endif
@@ -233,13 +233,13 @@
       <!-- Secondary Group -->
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         @if($currentVersion && $currentVersion->file_path && Route::has('documents.versions.download'))
-          <a class="btn" href="{{ route('documents.versions.download', $currentVersion->id) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px;">
+          <a class="btn" href="{{ route('documents.versions.download', $currentVersion->id) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569 !important; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px;">
             <span class="material-symbols-outlined" style="font-size: 18px;">picture_as_pdf</span> Download PDF
           </a>
         @endif
 
         @if($currentVersion && $masterAvailable && Route::has('documents.versions.downloadMaster'))
-          <a class="btn" href="{{ route('documents.versions.downloadMaster', $currentVersion->id) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px;">
+          <a class="btn" href="{{ route('documents.versions.downloadMaster', $currentVersion->id) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569 !important; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px;">
             <span class="material-symbols-outlined" style="font-size: 18px;">article</span> Download Master
           </a>
         @endif
@@ -258,10 +258,10 @@
         </form>
       @endif
 
-      @if($canTrash && $currentVersion && Route::has('versions.trash'))
+      @if($canTrash && $currentVersion && !in_array($currentVersion->status, ['approved', 'superseded']) && Route::has('versions.trash'))
         <form method="POST" action="{{ route('versions.trash', $currentVersion->id) }}" style="display: inline;" onsubmit="return confirm('Move this version to Recycle Bin?');">
           @csrf
-          <button type="submit" class="btn" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #fecaca; color: #ba1a1a; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">
+          <button type="submit" class="btn" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #fecaca; color: #ba1a1a !important; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer;">
             <span class="material-symbols-outlined" style="font-size: 18px;">delete</span> Delete Version
           </button>
         </form>
@@ -287,7 +287,19 @@
       <span style="font-size:11px; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:12px; margin-left:auto; font-weight:600;">ISO 9001:2015 Approved</span>
     </div>
     
-    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+    <style>
+      .active-version-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 16px;
+      }
+      @media (min-width: 992px) {
+        .active-version-grid {
+          grid-template-columns: repeat(6, 1fr) !important;
+        }
+      }
+    </style>
+    <div class="active-version-grid">
       <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Current Version</span>
         <span style="font-size:18px; font-weight:800; color:#0f172a;">{{ $activeVersion->version_label ?? 'v0' }}</span>
@@ -398,9 +410,19 @@
           }
         @endphp
 
-        <div style="background:#ffffff; border:1px solid #f1f5f9; border-radius:8px; padding:20px; min-height:280px; position:relative; overflow:hidden;">
+        <div style="background:#ffffff; border:1px solid #f1f5f9; border-radius:8px; padding:20px; position:relative; overflow:hidden;">
           @if($currentVersion && $cleanText !== '')
-            <div style="white-space:pre-wrap; font-family:'Inter', sans-serif; font-size:14px; line-height:1.7; color:#334155;">{!! nl2br(e($cleanText)) !!}</div>
+            <div id="plainTextWrapper" style="max-height: none; overflow: hidden; transition: max-height 0.4s ease; position: relative;">
+              <div id="plainTextContent" style="white-space:pre-wrap; font-family:'Inter', sans-serif; font-size:14px; line-height:1.7; color:#334155;">{!! nl2br(e($cleanText)) !!}</div>
+              <div id="plainTextFade" style="display: none; position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none; z-index: 5;"></div>
+            </div>
+            
+            <div id="plainTextToggleWrap" style="display: none; justify-content: center; margin-top: 12px; border-top: 1px dashed #f1f5f9; padding-top: 12px; z-index: 10; position: relative;">
+              <button id="btnTogglePlainText" type="button" class="btn" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #004ac6 !important; font-weight: 600; padding: 6px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s;">
+                <span id="toggleText">Lihat Selengkapnya</span>
+                <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 18px; transition: transform 0.2s; color: #004ac6 !important;">expand_more</span>
+              </button>
+            </div>
           @elseif($currentVersion && $currentVersion->file_path && ! $pdfAvailable)
             <div style="text-align:center; padding:40px 20px; color:#64748b;">
               <span class="material-symbols-outlined" style="font-size:48px; color:#cbd5e1; margin-bottom:12px;">description</span>
@@ -998,6 +1020,44 @@
         if (modalEl) modalEl.style.display = 'block';
       }
     } catch(e) {}
+
+    // Collapsible plain text handler
+    try {
+      var wrapper = document.getElementById('plainTextWrapper');
+      var content = document.getElementById('plainTextContent');
+      var fade = document.getElementById('plainTextFade');
+      var toggleWrap = document.getElementById('plainTextToggleWrap');
+      var toggleBtn = document.getElementById('btnTogglePlainText');
+      var toggleText = document.getElementById('toggleText');
+      var toggleIcon = document.getElementById('toggleIcon');
+      
+      if (wrapper && content) {
+        var collapsedHeight = 220; // height limit for collapsed text
+        if (content.scrollHeight > collapsedHeight + 40) {
+          wrapper.style.maxHeight = collapsedHeight + 'px';
+          if (fade) fade.style.display = 'block';
+          if (toggleWrap) toggleWrap.style.display = 'flex';
+          
+          var isExpanded = false;
+          toggleBtn.addEventListener('click', function() {
+            if (isExpanded) {
+              wrapper.style.maxHeight = collapsedHeight + 'px';
+              if (fade) fade.style.display = 'block';
+              if (toggleText) toggleText.textContent = 'Lihat Selengkapnya';
+              if (toggleIcon) toggleIcon.style.transform = 'rotate(0deg)';
+              isExpanded = false;
+              wrapper.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+              wrapper.style.maxHeight = content.scrollHeight + 'px';
+              if (fade) fade.style.display = 'none';
+              if (toggleText) toggleText.textContent = 'Sembunyikan';
+              if (toggleIcon) toggleIcon.style.transform = 'rotate(180deg)';
+              isExpanded = true;
+            }
+          });
+        }
+      }
+    } catch(e) { /* ignore */ }
   })();
 </script>
 @endsection

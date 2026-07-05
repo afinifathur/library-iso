@@ -78,114 +78,10 @@ class DocumentController extends Controller
             return redirect()->route('login')->with('error', 'Login required.');
         }
 
-        $uploadType = strtolower(trim((string)($request->input('upload_type', $request->input('mode', 'new')))));
         $submitRaw = strtolower(trim((string)($request->input('submit_for', $request->input('submit', 'publish')))));
         $submit = in_array($submitRaw, ['save','draft'], true) ? 'draft' : 'publish';
-        if ($uploadType === 'replace') $submit = 'draft';
-
-        if ($uploadType === 'replace') {
-            return $this->handleReplace($request, $user);
-        }
 
         return $this->handleCreateNew($request, $user, $submit);
-    }
-
-    /* -------------------------
-     * HANDLE: Replace (upload replacement / new draft for existing doc)
-     * ------------------------- */
-    protected function handleReplace(Request $request, $user)
-    {
-        $validated = $request->validate([
-            'doc_code'      => ['required','string','exists:documents,doc_code'],
-            'version_label' => ['nullable','string','max:50'],
-            'file'          => 'nullable|file|mimes:pdf|max:51200',
-            'master_file'   => 'nullable|file|mimes:doc,docx,xls,xlsx|max:102400',
-            'pasted_text'   => 'nullable|string',
-            'change_note'   => 'required|string|max:2000',
-            'related_links' => 'nullable|string',
-        ]);
-
-        $disk = $this->getDisk();
-
-        $pdf_path = null;
-        $master_path = null;
-        $file_mime = null;
-        $checksum = null;
-
-        $document = Document::where('doc_code', $validated['doc_code'])->firstOrFail();
-
-        // choose version label: if provided, try to coerce to newest vN; else auto next
-        $versionLabel = $this->resolveVersionLabelForNewVersion($document, $validated['version_label'] ?? null);
-
-        $folder = trim($document->doc_code . '/' . $versionLabel, '/');
-
-        // store master_file if provided
-        if ($request->hasFile('master_file')) {
-            $master = $request->file('master_file');
-            $safe = $this->safeFilename($master->getClientOriginalName());
-            $name = now()->timestamp . '_master_' . Str::random(6) . '_' . $safe;
-            $master_path = trim($folder . '/master/' . $name, '/');
-            try { $disk->put($master_path, file_get_contents($master->getRealPath())); } catch (\Throwable) { /* ignore */ }
-        }
-
-        // store pdf if provided
-        if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $safe = $this->safeFilename($file->getClientOriginalName());
-            $name = now()->timestamp . '_pdf_' . Str::random(6) . '_' . $safe;
-            $pdf_path = trim($folder . '/' . $name, '/');
-            $content = file_get_contents($file->getRealPath());
-            try { $disk->put($pdf_path, $content); } catch (\Throwable) { /* ignore */ }
-            $file_mime = $file->getClientMimeType() ?: 'application/pdf';
-            $checksum = hash('sha256', $content);
-        }
-
-        // find existing draft/rejected to update else create a new draft version
-        $draft = DocumentVersion::where('document_id', $document->id)
-            ->whereIn('status', ['draft','rejected'])
-            ->latest('id')
-            ->first();
-
-        if ($draft) {
-            if ($master_path) $draft->master_path = $master_path;
-            if ($pdf_path) $draft->pdf_path = $pdf_path;
-            if ($file_mime) $draft->file_mime = $file_mime;
-            if ($checksum) $draft->checksum = $checksum;
-
-            $draft->version_label = $versionLabel;
-            $draft->change_note = $validated['change_note'] ?? $draft->change_note;
-            $draft->pasted_text = $request->input('pasted_text') ?? $draft->pasted_text;
-            $draft->plain_text = $request->input('pasted_text') ?? $draft->plain_text;
-            $draft->status = 'draft';
-            $draft->approval_stage = 'KABAG';
-            $draft->created_by = $user->id;
-            $this->nullifySubmittedFieldsIfExist($draft);
-            $draft->save();
-        } else {
-            $draft = DocumentVersion::create([
-                'document_id'   => $document->id,
-                'version_label' => $versionLabel,
-                'status'        => 'draft',
-                'approval_stage'=> 'KABAG',
-                'created_by'    => $user->id,
-                'master_path'   => $master_path,
-                'pdf_path'      => $pdf_path,
-                'file_mime'     => $file_mime,
-                'checksum'      => $checksum,
-                'change_note'   => $validated['change_note'] ?? null,
-                'pasted_text'   => $request->input('pasted_text') ?? null,
-                'plain_text'    => $request->input('pasted_text') ?? null,
-            ]);
-        }
-
-        if ($request->filled('related_links')) {
-            $document->related_links = $this->parseRelatedLinksInput($request->input('related_links'));
-            $document->save();
-        }
-
-        $this->maybeAudit('create_replace_draft', $user->id, $document->id, $draft->id, $request->ip());
-
-        return redirect()->route('drafts.index')->with('success', 'Draft versi baru berhasil dibuat & masuk Draft Container.');
     }
 
     /* -------------------------
@@ -308,6 +204,8 @@ class DocumentController extends Controller
         $rawSubmit = strtolower(trim((string)($validated['submit_for'] ?? $request->input('submit_for', ''))));
         $submitFor = in_array($rawSubmit, ['publish','submit'], true) ? 'submit' : 'save';
 
+        $user = $request->user();
+
         // metadata update (bypass doc_code to keep it immutable)
         $document->update([
             'title'            => $validated['title'],
@@ -323,8 +221,6 @@ class DocumentController extends Controller
             $document->related_links = $this->parseRelatedLinksInput($request->input('related_links'));
             $document->save();
         }
-
-        $user = $request->user();
         $disk = $this->getDisk();
 
         // find existing version to update (draft by this user) or use provided version id
@@ -871,7 +767,7 @@ class DocumentController extends Controller
         // MR forwards to DIRECTOR
         if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['mr'])) {
             // Self-approval check:
-            if ($version->created_by === $user->id) {
+            if ($version->created_by === $user->id && !$user->hasRole('admin')) {
                 return back()->with('error', 'Self-approval is prohibited for MR reviews.');
             }
 
@@ -903,7 +799,7 @@ class DocumentController extends Controller
         // Director/Admin final approval
         if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['director','admin'])) {
             // Self-approval check:
-            if ($version->created_by === $user->id) {
+            if ($version->created_by === $user->id && !$user->hasRole('admin')) {
                 return back()->with('error', 'Self-approval is prohibited.');
             }
 
@@ -936,6 +832,15 @@ class DocumentController extends Controller
         $user = $request->user();
         if (! $user) abort(403);
         if (method_exists($user,'hasAnyRole') && ! $user->hasAnyRole(['mr','director','admin'])) abort(403, 'Unauthorized to trash versions.');
+
+        if (in_array($version->status, ['approved', 'superseded'])) {
+            return back()->with('error', 'Versi yang telah disetujui tidak dapat dihapus. Gunakan Create Revision.');
+        }
+
+        $document = $version->document;
+        if ($document && $document->current_version_id == $version->id) {
+            return back()->with('error', 'Versi aktif saat ini tidak dapat dihapus.');
+        }
 
         $oldStatus = $version->status ?? null;
         $version->update(['status' => 'trashed', 'approval_stage' => null]);

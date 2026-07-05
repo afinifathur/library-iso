@@ -106,6 +106,7 @@
         @if($canDelete && ! $isFinal)
           <form method="POST" action="{{ route('drafts.destroy', $version->id) }}" style="margin-top:12px;" onsubmit="return confirm('Hapus draft ini? Tindakan ini tidak dapat dibatalkan.')">
             @csrf
+            @method('DELETE')
             <button class="btn btn-danger" style="width:100%;" type="submit"><span class="material-symbols-outlined" style="font-size:16px;">delete</span> Delete draft</button>
           </form>
         @endif

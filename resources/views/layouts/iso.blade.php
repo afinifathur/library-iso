@@ -574,6 +574,33 @@
   })();
 </script>
 
+  {{-- SweetAlert2 (LOCAL) --}}
+  <script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
+
+  <script>
+    (function () {
+      @if(session('success'))
+        Swal.fire({ icon:'success', title:'Berhasil', text:@json(session('success')), toast:true, position:'top-end', showConfirmButton:false, timer:2500, timerProgressBar:true });
+      @endif
+      @if(session('error'))
+        Swal.fire({ icon:'error', title:'Perhatian', text:@json(session('error')), confirmButtonText:'Tutup' });
+      @endif
+      @if(session('warning'))
+        Swal.fire({ icon:'warning', title:'Perhatian', text:@json(session('warning')), confirmButtonText:'Tutup' });
+      @endif
+      @if(session('pending'))
+        @if(Route::has('approval.index'))
+          Swal.fire({
+            icon:'warning', title:'Pending', text:@json(session('pending')), showCancelButton:true,
+            confirmButtonText:'Lihat Antrian', cancelButtonText:'Tutup'
+          }).then(result => { if (result.isConfirmed) window.location = @json(route('approval.index')); });
+        @else
+          Swal.fire({ icon:'warning', title:'Pending', text:@json(session('pending')), confirmButtonText:'Tutup' });
+        @endif
+      @endif
+    })();
+  </script>
+
 @yield('scripts')
 @stack('scripts')
 

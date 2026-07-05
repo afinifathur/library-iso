@@ -20,26 +20,35 @@ class ApprovalController extends Controller
     /**
      * Show approval queue (filtered by role/stage).
      */
+    /**
+     * Show approval queue (filtered by role/stage).
+     */
     public function index(Request $request)
     {
         $user = $request->user();
         if (! $user) abort(403);
 
-        // determine stage by role (use canonical tokens)
+        if (! method_exists($user, 'hasAnyRole')) {
+            abort(403, 'Unauthorized access to approval queue.');
+        }
+
+        // Determine stage by role:
+        // - Admin: see all queues (null filter)
+        // - Director: only DIRECTOR
+        // - MR: only MR
+        // - Others (Kabag, Viewer, Auditor): 403 Forbidden
         $stage = null;
-        if (method_exists($user, 'hasAnyRole')) {
-            if ($user->hasAnyRole(['mr'])) {
-                $stage = 'MR';
-            } elseif ($user->hasAnyRole(['director'])) {
-                $stage = 'DIRECTOR';
-            } elseif ($user->hasAnyRole(['kabag'])) {
-                $stage = 'KABAG';
-            } else {
-                // admins see everything
-                if ($user->hasAnyRole(['admin'])) {
-                    $stage = null;
-                }
-            }
+        if ($user->hasAnyRole(['admin'])) {
+            $stage = null;
+            $userRoleLabel = 'ALL';
+        } elseif ($user->hasAnyRole(['director'])) {
+            $stage = 'DIRECTOR';
+            $userRoleLabel = 'DIRECTOR';
+        } elseif ($user->hasAnyRole(['mr'])) {
+            $stage = 'MR';
+            $userRoleLabel = 'MR';
+        } else {
+            abort(403, 'Anda tidak memiliki hak akses ke antrean persetujuan.');
         }
 
         $query = DocumentVersion::with(['document', 'creator'])
@@ -50,9 +59,6 @@ class ApprovalController extends Controller
         }
 
         $pending = $query->orderByDesc('created_at')->paginate(25);
-
-        // friendly label for blade
-        $userRoleLabel = $stage ?? 'ALL';
 
         return view('approval.index', [
             'pendingVersions' => $pending,
@@ -76,7 +82,6 @@ class ApprovalController extends Controller
      * Approve / forward a version.
      *
      * Flow implemented (MVP / canonical tokens):
-     * - KABAG  -> forward to MR         (approval_stage = 'MR', keep status='submitted')
      * - MR     -> forward to DIRECTOR   (approval_stage = 'DIRECTOR', keep status='submitted')
      * - DIRECTOR or ADMIN -> finalize approval (status = 'approved', approval_stage = 'DONE', promote)
      *
@@ -89,32 +94,38 @@ class ApprovalController extends Controller
 
         $version = DocumentVersion::with('document')->findOrFail($versionId);
 
-        // basic permission: only these roles can act in this endpoint
-        if (method_exists($user, 'hasAnyRole') && ! $user->hasAnyRole(['kabag','mr','director','admin'])) {
-            return $this->respondDenied($request);
+        if (! method_exists($user, 'hasAnyRole')) {
+            return $this->respondDenied($request, 'Unauthorized');
+        }
+
+        $isUserMR = $user->hasAnyRole(['mr']);
+        $isUserDirector = $user->hasAnyRole(['director']);
+        $isUserAdmin = $user->hasAnyRole(['admin']);
+
+        // Check permission and determine acting role stage
+        $authorized = false;
+        $actingRole = null;
+
+        if ($isUserAdmin) {
+            $authorized = true;
+            $actingRole = ($version->approval_stage === 'MR') ? 'mr' : 'director';
+        } elseif ($isUserMR && $version->approval_stage === 'MR') {
+            $authorized = true;
+            $actingRole = 'mr';
+        } elseif ($isUserDirector && $version->approval_stage === 'DIRECTOR') {
+            $authorized = true;
+            $actingRole = 'director';
+        }
+
+        if (! $authorized) {
+            return $this->respondDenied($request, 'Anda tidak memiliki wewenang untuk menyetujui dokumen pada tahap ini.');
         }
 
         // Role-based handling
         try {
-            // KABAG -> forward to MR
-            if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['kabag'])) {
-                $version->update([
-                    'approval_stage' => 'MR',
-                    'status' => 'submitted',
-                    'submitted_by' => $user->id,
-                    'submitted_at' => Carbon::now(),
-                ]);
-
-                $message = 'Version forwarded to MR.';
-                if ($request->wantsJson()) {
-                    return response()->json(['message' => $message, 'version_id' => $version->id]);
-                }
-                return redirect()->back()->with('success', $message);
-            }
-
-            // MR -> forward to DIRECTOR
-            if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['mr'])) {
-                if ($version->created_by === $user->id) {
+            // MR (or Admin acting as MR) -> forward to DIRECTOR
+            if ($actingRole === 'mr') {
+                if ($version->created_by === $user->id && !$user->hasRole('admin')) {
                     $error = 'Self-approval is prohibited for MR reviews.';
                     if ($request->wantsJson()) {
                         return response()->json(['message' => $error], 403);
@@ -130,7 +141,7 @@ class ApprovalController extends Controller
                         'submitted_at' => Carbon::now(),
                     ]);
 
-                    $this->insertApprovalLog($version->id, $user->id, 'mr', 'forward_to_director', 'Forwarded to Director');
+                    $this->insertApprovalLog($version->id, $user->id, 'mr', 'approve', 'Forwarded to Director');
                     $this->maybeAudit('mr_forward_version', $user->id, $version->document_id, $version->id, $request->ip(), ['stage' => 'DIRECTOR']);
                 });
 
@@ -141,9 +152,9 @@ class ApprovalController extends Controller
                 return redirect()->back()->with('success', $message);
             }
 
-            // Director or Admin -> finalize approval
-            if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['director','admin'])) {
-                if ($version->created_by === $user->id) {
+            // Director (or Admin acting as Director) -> finalize approval
+            if ($actingRole === 'director') {
+                if ($version->created_by === $user->id && !$user->hasRole('admin')) {
                     $error = 'Self-approval is prohibited for Director reviews.';
                     if ($request->wantsJson()) {
                         return response()->json(['message' => $error], 403);
@@ -163,11 +174,9 @@ class ApprovalController extends Controller
                 return redirect()->back()->with('success', $message);
             }
 
-            // Any other role falls back to denied
-            return $this->respondDenied($request);
+            return $this->respondDenied($request, 'Unauthorized action.');
 
         } catch (\Throwable $e) {
-            // Log if desired; return friendly error
             if ($request->wantsJson()) {
                 return response()->json(['message' => 'Error processing approval', 'error' => $e->getMessage()], 500);
             }
@@ -186,9 +195,25 @@ class ApprovalController extends Controller
 
         $version = DocumentVersion::findOrFail($versionId);
 
-        // basic permission check
-        if (method_exists($user, 'hasAnyRole') && ! $user->hasAnyRole(['kabag','mr','director','admin'])) {
-            return $this->respondDenied($request);
+        if (! method_exists($user, 'hasAnyRole')) {
+            return $this->respondDenied($request, 'Unauthorized');
+        }
+
+        $isUserMR = $user->hasAnyRole(['mr']);
+        $isUserDirector = $user->hasAnyRole(['director']);
+        $isUserAdmin = $user->hasAnyRole(['admin']);
+
+        $authorized = false;
+        if ($isUserAdmin) {
+            $authorized = true;
+        } elseif ($isUserMR && $version->approval_stage === 'MR') {
+            $authorized = true;
+        } elseif ($isUserDirector && $version->approval_stage === 'DIRECTOR') {
+            $authorized = true;
+        }
+
+        if (! $authorized) {
+            return $this->respondDenied($request, 'Anda tidak memiliki wewenang untuk menolak dokumen pada tahap ini.');
         }
 
         $reason = $request->input('rejected_reason', null);
@@ -221,12 +246,12 @@ class ApprovalController extends Controller
     /**
      * Common denied response
      */
-    protected function respondDenied(Request $request)
+    protected function respondDenied(Request $request, string $message = 'Unauthorized')
     {
         if ($request->wantsJson()) {
-            return response()->json(['message' => 'Unauthorized'], 403);
+            return response()->json(['message' => $message], 403);
         }
-        return back()->with('error', 'Unauthorized');
+        return back()->with('error', $message);
     }
 
     protected function incRevision($rev)

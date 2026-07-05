@@ -79,6 +79,10 @@ class RecycleController extends Controller
             return back()->with('error','Only trashed versions can be permanently deleted.');
         }
 
+        if ($version->approved_at !== null || $version->approved_by !== null) {
+            return back()->with('error', 'Versi yang pernah disetujui tidak dapat dihapus secara permanen.');
+        }
+
         try {
             DB::transaction(function () use ($version, $user, $request) {
                 // reload relations
