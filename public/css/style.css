@@ -806,3 +806,12 @@ label[for="upload_type_top"] {
     }
 }
 
+/* Modernized table rows hover effects */
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+tbody tr:hover {
+    background-color: #F8FAFC !important;
+}
+
+

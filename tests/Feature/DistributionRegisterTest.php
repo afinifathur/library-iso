@@ -143,3 +143,97 @@ test('distribution register page supports filters and CSV export', function () {
     expect($content)->toContain('DISTR-20260623-000001');
     expect($content)->toContain('Membuka PDF');
 });
+
+test('distribution register supports smart query trace id search', function () {
+    $mr = User::factory()->create();
+    $mr->assignRole('mr');
+
+    // Seed some logs
+    DocumentDistributionLog::create([
+        'document_id' => 1,
+        'document_version_id' => 1,
+        'doc_code' => 'DP-MR-01',
+        'document_title' => 'Struktur Organisasi',
+        'version_label' => 'v1',
+        'user_name' => 'Alice',
+        'user_email' => 'alice@test.com',
+        'user_role' => 'mr',
+        'user_department' => 'MR',
+        'action' => 'preview_pdf',
+        'trace_id' => 'DISTR-20260623-000001',
+        'ip_address' => '127.0.0.1',
+    ]);
+
+    DocumentDistributionLog::create([
+        'document_id' => 2,
+        'document_version_id' => 2,
+        'doc_code' => 'SOP-GUD-02',
+        'document_title' => 'SOP Gudang',
+        'version_label' => 'v2',
+        'user_name' => 'Bob',
+        'user_email' => 'bob@test.com',
+        'user_role' => 'kabag',
+        'user_department' => 'Gudang',
+        'action' => 'download_master',
+        'trace_id' => 'DISTR-20260623-000002',
+        'ip_address' => '127.0.0.1',
+    ]);
+
+    // 1. Exact match search (starts with DISTR-)
+    $response = $this->actingAs($mr)->get(route('distribution.index', ['trace_id' => 'DISTR-20260623-000001']));
+    $response->assertStatus(200);
+    $response->assertSee('DISTR-20260623-000001');
+    $response->assertDontSee('DISTR-20260623-000002');
+
+    // 2. Partial match search (does not start with DISTR-)
+    $response = $this->actingAs($mr)->get(route('distribution.index', ['trace_id' => '000002']));
+    $response->assertStatus(200);
+    $response->assertSee('DISTR-20260623-000002');
+    $response->assertDontSee('DISTR-20260623-000001');
+
+    // 3. Clickable Trace ID links
+    $response = $this->actingAs($mr)->get(route('distribution.index'));
+    $response->assertSee(route('distribution.index', ['trace_id' => 'DISTR-20260623-000001']));
+    $response->assertSee(route('distribution.index', ['trace_id' => 'DISTR-20260623-000002']));
+});
+
+test('CSV export has Trace ID immediately after Timestamp', function () {
+    $mr = User::factory()->create();
+    $mr->assignRole('mr');
+
+    DocumentDistributionLog::create([
+        'document_id' => 1,
+        'document_version_id' => 1,
+        'doc_code' => 'DP-MR-01',
+        'document_title' => 'Struktur Organisasi',
+        'version_label' => 'v1',
+        'user_name' => 'Alice',
+        'user_email' => 'alice@test.com',
+        'user_role' => 'mr',
+        'user_department' => 'MR',
+        'action' => 'preview_pdf',
+        'trace_id' => 'DISTR-20260623-000001',
+        'ip_address' => '127.0.0.1',
+    ]);
+
+    $response = $this->actingAs($mr)->get(route('distribution.index', ['export' => 'csv']));
+    $response->assertStatus(200);
+
+    ob_start();
+    $response->sendContent();
+    $content = ob_get_clean();
+
+    // Check that Waktu is followed by Trace ID in headers
+    // And in the data rows, timestamp is followed by the trace ID.
+    $content = str_replace(chr(0xEF).chr(0xBB).chr(0xBF), '', $content);
+    $lines = explode("\n", str_replace("\r", "", trim($content)));
+    
+    $headers = str_getcsv($lines[0]);
+    expect($headers[0])->toBe('Waktu');
+    expect($headers[1])->toBe('Trace ID');
+    expect($headers[2])->toBe('Aktivitas');
+
+    $firstRow = str_getcsv($lines[1]);
+    expect($firstRow[1])->toBe('DISTR-20260623-000001');
+    expect($firstRow[2])->toBe('Membuka PDF');
+});

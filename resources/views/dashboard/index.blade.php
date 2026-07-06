@@ -11,195 +11,627 @@
     </div>
   </div>
 
-  <!-- Cards -->
-  <div class="cards-row">
-    <div class="card">
-      <div class="card-title">Total Documents</div>
-      <div class="card-value clickable" data-href="{{ route('documents.index') }}">{{ number_format($totalDocuments ?? 0) }}</div>
+  <!-- 1. Executive Summary Cards (6 Cards) -->
+  <div class="executive-cards">
+    <!-- Card 1: Draft -->
+    <div class="exec-card card-draft">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-draft">description</span>
+        <span class="exec-card-title">Draft</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($draftCount) }}</span>
+        <span class="exec-card-unit">Documents</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($draftCount / $totalDocCount) * 100) : 0 }}%"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Card 2: Waiting MR -->
+    <div class="exec-card card-waiting-mr">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-waiting-mr">hourglass_empty</span>
+        <span class="exec-card-title">Waiting MR</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($waitingMrCount) }}</span>
+        <span class="exec-card-unit">In Approval</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($waitingMrCount / $totalDocCount) * 100) : 0 }}%"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Total Versions</div>
-      <div class="card-value clickable" data-href="{{ route('documents.index') }}">{{ number_format($totalVersions ?? 0) }}</div>
+    <!-- Card 3: Waiting Director -->
+    <div class="exec-card card-waiting-dir">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-waiting-dir">verified_user</span>
+        <span class="exec-card-title">Waiting Director</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($waitingDirectorCount) }}</span>
+        <span class="exec-card-unit">In Approval</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($waitingDirectorCount / $totalDocCount) * 100) : 0 }}%"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Pending / In Progress</div>
-      <div class="card-value clickable" data-href="{{ route('approval.index', ['status' => 'pending']) }}">{{ number_format($pendingCount ?? 0) }}</div>
-      <div class="card-note">Click to open approval queue</div>
+    <!-- Card 4: Approved -->
+    <div class="exec-card card-approved">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-approved">check_circle</span>
+        <span class="exec-card-title">Approved</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($approvedCount) }}</span>
+        <span class="exec-card-unit">Documents</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($approvedCount / $totalDocCount) * 100) : 0 }}%"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Approved</div>
-      <div class="card-value clickable" data-href="{{ route('approval.index', ['status' => 'approved']) }}">{{ number_format($approvedCount ?? 0) }}</div>
+    <!-- Card 5: Rejected -->
+    <div class="exec-card card-rejected">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-rejected">cancel</span>
+        <span class="exec-card-title">Rejected</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($rejectedCount) }}</span>
+        <span class="exec-card-unit">Documents</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($rejectedCount / $totalDocCount) * 100) : 0 }}%"></div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Rejected</div>
-      <div class="card-value clickable" data-href="{{ route('approval.index', ['status' => 'rejected']) }}">{{ number_format($rejectedCount ?? 0) }}</div>
-    </div>
-
-    <!-- Card full: charts -->
-    <div class="card card-full">
-      <div class="card-inner-flex">
-        <!-- Main chart area (line) + donut side -->
-        <div style="display:flex; gap:18px; align-items:flex-start; width:100%;">
-          <div style="flex:1; min-height:220px;">
-            <div class="small-muted">Versions (last 26 weeks)</div>
-            <div style="height:220px; background:#f6f9fb; border-radius:6px; padding:12px;">
-              <canvas id="versionsChart" style="width:100%; height:100%;"></canvas>
-            </div>
-          </div>
-
-          <div style="width:240px; height:220px;">
-            <div class="small-muted" style="margin-bottom:8px;">Status distribution</div>
-            <div style="height:180px;">
-              <canvas id="statusDonut" style="width:100%;height:100%;"></canvas>
-            </div>
-          </div>
+    <!-- Card 6: Review Due -->
+    <div class="exec-card card-review-due">
+      <div class="exec-card-header">
+        <span class="material-symbols-outlined icon-review-due">calendar_month</span>
+        <span class="exec-card-title">Review Due</span>
+      </div>
+      <div class="exec-card-body">
+        <span class="exec-card-value">{{ number_format($reviewDue30) }}</span>
+        <span class="exec-card-unit">Next 30 Days</span>
+      </div>
+      <div class="exec-card-footer">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" style="width: {{ $totalDocCount > 0 ? min(100, ($reviewDue30 / $totalDocCount) * 100) : 0 }}%"></div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN GRID -->
-  <div class="dashboard-grid">
-    <!-- LEFT: Recent activity -->
-    <div class="left-col">
-      <div>
-        <div class="section-title panel-title">Recent activity</div>
-        <div class="card-section card-inner">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>Document</th>
-                <th>Version</th>
-                <th>By</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              @php
-                $statusBadge = [
-                  'draft' => 'status-draft',
-                  'pending' => 'status-submitted',
-                  'submitted' => 'status-submitted',
-                  'approved' => 'status-approved',
-                  'published' => 'status-approved',
-                  'rejected' => 'status-rejected',
-                ];
-              @endphp
+  <!-- 2. Charts Row (2 Charts) -->
+  <div class="charts-row">
+    <!-- Left Panel: Approval Activity -->
+    <div class="chart-container-card chart-main">
+      <h3 class="chart-card-title">Approval Activity</h3>
+      <div class="chart-wrapper">
+        <canvas id="approvalActivityChart"></canvas>
+      </div>
+    </div>
 
-              @forelse($recentVersions ?? ($recentActivity ?? collect()) as $rv)
-                <tr>
-                  <td>{{ $rv->created_at ? $rv->created_at->format('Y-m-d H:i') : '-' }}</td>
-                  <td>
-                    @if(optional($rv->document)->id)
-                      <a href="{{ route('documents.show', $rv->document->id) }}">{{ $rv->document->doc_code ?? '-' }} — {{ \Illuminate\Support\Str::limit($rv->document->title ?? '-', 60) }}</a>
-                    @else
-                      -
-                    @endif
-                  </td>
-                  <td>{{ $rv->version_label ?? '-' }}</td>
-                  <td>{{ optional($rv->creator)->name ?? ($rv->created_by ?? '—') }}</td>
-                  <td>
-                    @php $s = strtolower($rv->status ?? 'other'); @endphp
-                    <span class="status-badge {{ $statusBadge[$s] ?? '' }}">
-                      {{ $rv->status === 'submitted' ? 'Pending Review' : ($rv->status === 'approved' ? 'Active' : ucfirst($rv->status ?? 'Other')) }}
-                    </span>
-                  </td>
-                </tr>
-              @empty
-                <tr><td colspan="5" class="small-muted">No recent activity</td></tr>
-              @endforelse
-            </tbody>
-          </table>
+    <!-- Right Panel: Category Distribution -->
+    <div class="chart-container-card chart-donut">
+      <h3 class="chart-card-title">Category Distribution</h3>
+      <div class="chart-wrapper donut-wrapper" style="position: relative;">
+        <canvas id="categoryDonutChart"></canvas>
+        <div class="donut-center-text">
+          <span class="donut-center-value">{{ number_format($totalDocCount) }}</span>
+          <span class="donut-center-label">Total Documents</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Insight Row (4 Cards) -->
+  <div class="insight-row">
+    <!-- Card A: Compliance Health -->
+    <div class="insight-card">
+      <h4 class="insight-card-title">Compliance Health</h4>
+      <div class="insight-list">
+        <div class="insight-item">
+          <span class="insight-label">Review Due (Next 30 Days)</span>
+          <span class="insight-value value-blue">{{ number_format($reviewDue30) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Overdue Review</span>
+          <span class="insight-value {{ $overdueReview > 0 ? 'value-red' : 'value-gray' }}">{{ number_format($overdueReview) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Expired Documents</span>
+          <span class="insight-value value-gray">{{ number_format($expiredDocuments) }}</span>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT: Quick actions + Recently published -->
-    <div class="right-col">
-      <div class="card-section card-inner mb-3">
-        <h4 class="panel-title">Quick actions</h4>
-        <a href="{{ route('documents.create') }}" class="btn btn-primary" style="display:flex;margin-bottom:10px;"><span class="material-symbols-outlined" style="font-size:18px;">upload_file</span> Upload New Document</a>
-        <a href="{{ route('documents.index') }}" class="btn btn-secondary" style="display:flex;margin-bottom:8px;"><span class="material-symbols-outlined" style="font-size:18px;">search</span> Browse Documents</a>
-        <a href="{{ route('approval.index') }}" class="btn btn-secondary" style="display:flex;margin-bottom:2px;"><span class="material-symbols-outlined" style="font-size:18px;">playlist_add_check</span> Approval Queue</a>
+    <!-- Card B: Distribution Today -->
+    <div class="insight-card">
+      <h4 class="insight-card-title">Distribution Today</h4>
+      <div class="insight-list">
+        <div class="insight-item">
+          <span class="insight-label">Preview</span>
+          <span class="insight-value">{{ number_format($previewToday) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Download</span>
+          <span class="insight-value">{{ number_format($downloadToday) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Controlled Copies</span>
+          <span class="insight-value">{{ number_format($controlledCopyToday) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Master Downloads</span>
+          <span class="insight-value">{{ number_format($masterDownloadToday) }}</span>
+        </div>
       </div>
+    </div>
 
-      <div class="card-section card-inner">
-        <h4 class="panel-title">Recently published</h4>
-        @if(!empty($recentPublished) && $recentPublished->count())
-          <ul class="recent-list">
-            @foreach($recentPublished as $v)
-              <li>
-                <a href="{{ route('documents.show', $v->document_id) }}">
-                  {{ $v->document->doc_code ?? '-' }} — {{ \Illuminate\Support\Str::limit($v->document->title ?? '-', 50) }}
-                </a>
-                <div class="muted-small">
-                  {{ $v->signed_at ? $v->signed_at->format('Y-m-d') : ($v->created_at ? $v->created_at->format('Y-m-d') : '-') }}
-                </div>
-              </li>
-            @endforeach
-          </ul>
-        @else
-          <div class="small-muted">Tidak ada publikasi baru.</div>
-        @endif
+    <!-- Card C: Approval Performance -->
+    <div class="insight-card">
+      <h4 class="insight-card-title">Approval Performance</h4>
+      <div class="insight-list">
+        <div class="insight-item">
+          <span class="insight-label">Pending MR</span>
+          <span class="insight-value">{{ number_format($pendingMrCount) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Pending Director</span>
+          <span class="insight-value">{{ number_format($pendingDirectorCount) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Approved Today</span>
+          <span class="insight-value value-green">{{ number_format($approvedToday) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Rejected Today</span>
+          <span class="insight-value value-red">{{ number_format($rejectedToday) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card D: Quick Actions -->
+    <div class="insight-card">
+      <h4 class="insight-card-title">Quick Actions</h4>
+      <div class="quick-actions-list">
+        <a href="{{ route('documents.create') }}" class="btn btn-primary btn-block">
+          <span class="material-symbols-outlined" style="font-size: 18px;">upload_file</span>
+          Upload New Document
+        </a>
+        <a href="{{ route('documents.index', ['status' => 'draft']) }}" class="btn btn-secondary btn-block">
+          <span class="material-symbols-outlined" style="font-size: 18px;">draft</span>
+          Draft Container
+        </a>
+        <a href="{{ route('approval.index') }}" class="btn btn-secondary btn-block">
+          <span class="material-symbols-outlined" style="font-size: 18px;">playlist_add_check</span>
+          Approval Queue
+        </a>
+        <a href="{{ route('documents.index') }}" class="btn btn-secondary btn-block">
+          <span class="material-symbols-outlined" style="font-size: 18px;">search</span>
+          Browse Documents
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Bottom Row -->
+  <div class="bottom-row-grid">
+    <!-- Left: Recent Activity -->
+    <div class="bottom-card bottom-left">
+      <h3 class="bottom-card-title">Recent Activity</h3>
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Document</th>
+              <th>Version</th>
+              <th>By</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            @php
+              $statusBadge = [
+                'draft' => 'status-draft',
+                'pending' => 'status-submitted',
+                'submitted' => 'status-submitted',
+                'approved' => 'status-approved',
+                'published' => 'status-approved',
+                'rejected' => 'status-rejected',
+              ];
+            @endphp
+            @forelse($recentActivity as $rv)
+              <tr>
+                <td class="cell-date">{{ $rv->created_at ? $rv->created_at->format('Y-m-d H:i') : '-' }}</td>
+                <td class="cell-doc">
+                  @if(optional($rv->document)->id)
+                    <a href="{{ route('documents.show', $rv->document->id) }}" class="doc-link">
+                      {{ $rv->document->doc_code ?? '-' }} — {{ \Illuminate\Support\Str::limit($rv->document->title ?? '-', 50) }}
+                    </a>
+                  @else
+                    -
+                  @endif
+                </td>
+                <td class="cell-version">{{ $rv->version_label ?? '-' }}</td>
+                <td class="cell-by">{{ optional($rv->creator)->name ?? ($rv->created_by ?? '—') }}</td>
+                <td class="cell-status">
+                  @php $s = strtolower($rv->status ?? 'other'); @endphp
+                  <span class="status-badge {{ $statusBadge[$s] ?? '' }}">
+                    {{ $rv->status === 'submitted' ? 'Pending Review' : ($rv->status === 'approved' ? 'Active' : ucfirst($rv->status ?? 'Other')) }}
+                  </span>
+                </td>
+              </tr>
+            @empty
+              <tr>
+                <td colspan="5" class="empty-state">No recent activity</td>
+              </tr>
+            @endforelse
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: System Overview -->
+    <div class="bottom-card bottom-right">
+      <h3 class="bottom-card-title">System Overview</h3>
+      <div class="insight-list">
+        <div class="insight-item">
+          <span class="insight-label">Active Users</span>
+          <span class="insight-value">{{ number_format($activeUsers) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Documents Accessed</span>
+          <span class="insight-value">{{ number_format($documentsAccessed) }}</span>
+        </div>
+        <div class="insight-item">
+          <span class="insight-label">Audit Trail Events</span>
+          <span class="insight-value">{{ number_format($auditTrailEvents) }}</span>
+        </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Inline CSS (optional: pindahkan ke file CSS) -->
+<!-- Inline CSS for styling -->
 <style>
-:root{
+:root {
   --brand-blue: #0ea5ff;
   --muted: #6b7280;
   --panel-border: #eef3f8;
 }
-.dashboard-container{ max-width:1200px; margin:18px auto; padding:6px; }
-.dashboard-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
-.dashboard-header h1{ margin:0; font-size:20px; }
-.cards-row{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; align-items:flex-start; }
-.card{ background:#fff; border:1px solid var(--panel-border); border-radius:10px; padding:12px; width:180px; box-sizing:border-box; }
-.card-title{ color:var(--muted); font-size:13px; }
-.card-value{ font-size:20px; font-weight:700; margin-top:6px; color:var(--brand-blue); }
-.card-note{ font-size:12px; color:#7b8794; margin-top:6px; }
-.card-full{ flex:1 1 100%; padding:10px; width:auto; }
-.card-inner-flex{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.small-muted{ color:#7b8794; font-size:13px; }
-.table{ width:100%; border-collapse:collapse; }
-.table th, .table td{ padding:8px 8px; border-bottom:1px solid #f0f4f8; text-align:left; }
-.table th{ color:#555; font-weight:600; background:transparent; }
-.table-scroll{ max-height:560px; overflow:auto; }
-.panel{ background:#fff; border:1px solid var(--panel-border); border-radius:10px; padding:12px; margin-bottom:12px; }
-.panel-title{ margin:0 0 8px 0; font-size:16px; }
-.recent-list{ list-style:none; padding:0; margin:0; }
-.recent-list li{ margin-bottom:10px; }
-.muted-small{ font-size:12px; color:var(--muted); margin-top:4px; }
+.dashboard-container { max-width: 1200px; margin: 18px auto; padding: 6px; }
+.dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.dashboard-header h1 { margin: 0; font-size: 20px; }
 
-/* badges */
-.badge { display:inline-block; padding:6px 10px; border-radius:999px; font-weight:600; font-size:12px; }
-.badge-success { background:#16a34a; color:#fff; }
-.badge-warning { background:#f59e0b; color:#fff; }
-.badge-danger { background:#ef4444; color:#fff; }
+/* Executive Cards Styling */
+.executive-cards {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 1200px) {
+  .executive-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .executive-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .executive-cards {
+    grid-template-columns: 1fr;
+  }
+}
 
-/* buttons */
-.btn{ display:inline-block; padding:8px 10px; border-radius:8px; background:var(--brand-blue); color:#fff; text-decoration:none; }
-.btn-muted{ display:inline-block; padding:6px 8px; border-radius:8px; background:transparent; color:var(--brand-blue); text-decoration:none; border:1px solid transparent; }
-.card-value.clickable{ cursor:pointer; text-decoration:underline; }
+.exec-card {
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+  min-height: 106px;
+}
+.exec-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+.exec-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.exec-card-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.exec-card-body {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.exec-card-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  color: #1e293b;
+}
+.exec-card-unit {
+  font-size: 11px;
+  color: #64748b;
+}
+.exec-card-footer {
+  width: 100%;
+}
+.progress-bar-container {
+  height: 4px;
+  background: #f1f5f9;
+  border-radius: 2px;
+  overflow: hidden;
+  width: 100%;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
 
-/* grid layout */
-.dashboard-grid{ display:grid; grid-template-columns: 1fr 360px; gap:16px; align-items:start; }
-.left-col{ display:flex; flex-direction:column; gap:12px; }
-.right-col{ display:flex; flex-direction:column; gap:12px; }
+/* Card-specific pastels */
+.card-draft { background: #f8fafc; border-color: #e2e8f0; }
+.card-draft .icon-draft { color: #64748b; }
+.card-draft .progress-bar-fill { background: #94a3b8; }
 
-/* responsive tweaks */
-@media (max-width: 980px) {
-  .dashboard-grid { grid-template-columns: 1fr; }
-  .card { width: calc(50% - 12px); }
-  .card-full { width:100%; }
+.card-waiting-mr { background: #fffbeb; border-color: #fef3c7; }
+.card-waiting-mr .icon-waiting-mr { color: #d97706; }
+.card-waiting-mr .progress-bar-fill { background: #fbbf24; }
+
+.card-waiting-dir { background: #fff7ed; border-color: #ffedd5; }
+.card-waiting-dir .icon-waiting-dir { color: #ea580c; }
+.card-waiting-dir .progress-bar-fill { background: #f97316; }
+
+.card-approved { background: #f0fdf4; border-color: #dcfce7; }
+.card-approved .icon-approved { color: #16a34a; }
+.card-approved .progress-bar-fill { background: #4ade80; }
+
+.card-rejected { background: #fef2f2; border-color: #fee2e2; }
+.card-rejected .icon-rejected { color: #dc2626; }
+.card-rejected .progress-bar-fill { background: #f87171; }
+
+.card-review-due { background: #eff6ff; border-color: #dbeafe; }
+.card-review-due .icon-review-due { color: #2563eb; }
+.card-review-due .progress-bar-fill { background: #60a5fa; }
+
+/* Charts Layout */
+.charts-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 992px) {
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+.chart-container-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.chart-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+.chart-wrapper {
+  height: 280px;
+  position: relative;
+}
+.donut-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.donut-center-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.donut-center-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1;
+}
+.donut-center-label {
+  font-size: 10px;
+  color: #64748b;
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Insight Row Layout */
+.insight-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 1200px) {
+  .insight-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .insight-row {
+    grid-template-columns: 1fr;
+  }
+}
+.insight-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 210px;
+}
+.insight-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  margin-top: 0;
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.insight-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.insight-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  border-bottom: 1px dashed #f1f5f9;
+  padding-bottom: 8px;
+}
+.insight-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.insight-label {
+  color: #64748b;
+}
+.insight-value {
+  font-weight: 600;
+  color: #1e293b;
+}
+.value-blue { color: #2563eb; }
+.value-red { color: #dc2626; }
+.value-green { color: #16a34a; }
+.value-gray { color: #64748b; }
+
+.quick-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.btn-block {
+  width: 100%;
+  justify-content: flex-start !important;
+}
+
+/* Bottom Row Layout */
+.bottom-row-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 992px) {
+  .bottom-row-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.bottom-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.bottom-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+.table-container {
+  overflow-x: auto;
+}
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; font-size: 13px; }
+.table th { color: #475569; font-weight: 600; background: transparent; }
+
+.doc-link {
+  color: #004ac6;
+  text-decoration: none;
+  font-weight: 500;
+}
+.doc-link:hover {
+  text-decoration: underline;
+}
+.cell-date {
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.cell-doc {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cell-version {
+  font-weight: 600;
+  color: #475569;
+}
+.cell-by {
+  color: #475569;
+}
+.cell-status {
+  white-space: nowrap;
+}
+.empty-state {
+  text-align: center;
+  color: #64748b;
+  padding: 20px !important;
 }
 </style>
 
@@ -209,77 +641,89 @@
 
   <script>
   document.addEventListener('DOMContentLoaded', function(){
-    // clickable card navigation
-    document.querySelectorAll('.card-value.clickable').forEach(el => {
-      el.addEventListener('click', () => {
-        const href = el.dataset.href;
-        if (href) window.location.href = href;
-      });
-    });
-
-    // Prepare data (support old/new variable names and defaults)
-    const weeks = @json($weeks ?? $spark_labels ?? []);
-    const counts = @json($counts ?? $spark_data ?? []);
-    const pending = Number(@json($pending ?? ($donut['pending'] ?? $pendingCount ?? 0)));
-    const approved = Number(@json($approved ?? ($donut['approved'] ?? $approvedCount ?? 0)));
-    const rejected = Number(@json($rejected ?? ($donut['rejected'] ?? $rejectedCount ?? 0)));
-    const other = Number(@json($other ?? ($donut['other'] ?? $otherCount ?? 0)));
-
-    // LINE CHART (versions per week)
-    const lineCtxEl = document.getElementById('versionsChart');
-    if (lineCtxEl && typeof Chart !== 'undefined') {
-      new Chart(lineCtxEl, {
-        type: 'line',
+    // 1. Approval Activity Stacked Bar Chart
+    const approvalCtx = document.getElementById('approvalActivityChart');
+    if (approvalCtx && typeof Chart !== 'undefined') {
+      new Chart(approvalCtx, {
+        type: 'bar',
         data: {
-          labels: weeks,
-          datasets: [{
-            label: 'Dokumen / minggu',
-            data: counts,
-            fill: true,
-            backgroundColor: 'rgba(14,165,233,0.08)',
-            borderColor: '#0ea5e9',
-            tension: 0.35,
-            pointRadius: 3,
-            pointBackgroundColor:'#fff',
-            pointBorderColor:'#0ea5e9',
-            borderWidth: 2
-          }]
+          labels: @json($weeks),
+          datasets: [
+            {
+              label: 'Draft',
+              data: @json($draftSeries),
+              backgroundColor: '#94a3b8',
+              borderRadius: 4
+            },
+            {
+              label: 'Waiting MR',
+              data: @json($mrSeries),
+              backgroundColor: '#fbbf24',
+              borderRadius: 4
+            },
+            {
+              label: 'Waiting Director',
+              data: @json($dirSeries),
+              backgroundColor: '#f97316',
+              borderRadius: 4
+            },
+            {
+              label: 'Approved',
+              data: @json($approvedSeries),
+              backgroundColor: '#4ade80',
+              borderRadius: 4
+            }
+          ]
         },
         options: {
-          plugins: { legend: { display:false }},
-          scales: {
-            x: { grid: { display:false }, ticks: { color: '#64748b', maxTicksLimit: 12, font: { size: 11 } } },
-            y: { beginAtZero:true, grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { stepSize: 1, color:'#64748b' } }
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { boxWidth: 10, font: { size: 11 }, color: '#64748b' }
+            }
           },
-          maintainAspectRatio:false,
-          responsive:true
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } },
+            y: { stacked: true, grid: { color: '#f1f5f9' }, ticks: { color: '#64748b', font: { size: 10 }, stepSize: 1 } }
+          }
         }
       });
     }
 
-    // DONUT CHART (status)
-    const donutEl = document.getElementById('statusDonut');
-    if (donutEl && typeof Chart !== 'undefined') {
-      new Chart(donutEl, {
+    // 2. Category Distribution Donut Chart
+    const categoryCtx = document.getElementById('categoryDonutChart');
+    if (categoryCtx && typeof Chart !== 'undefined') {
+      const rawData = @json($categoryCounts);
+      const labels = Object.keys(rawData);
+      const dataValues = Object.values(rawData);
+      
+      new Chart(categoryCtx, {
         type: 'doughnut',
         data: {
-          labels: ['Pending','Approved','Rejected','Other'],
+          labels: labels,
           datasets: [{
-            data: [pending, approved, rejected, other],
-            backgroundColor: ['#3b82f6','#16a34a','#ef4444','#9ca3af'],
-            borderWidth:0
+            data: dataValues,
+            backgroundColor: ['#60a5fa', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#94a3b8'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
           }]
         },
         options: {
-          plugins:{ legend:{ position:'right', labels:{ color:'#64748b', boxWidth:12 }}},
-          cutout:'70%',
-          maintainAspectRatio:false,
-          responsive:true
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 10, font: { size: 11 }, color: '#64748b' }
+            }
+          },
+          cutout: '75%',
         }
       });
     }
   });
   </script>
 @endpush
-
 @endsection

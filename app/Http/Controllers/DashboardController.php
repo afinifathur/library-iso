@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use App\Models\Document;
 use App\Models\DocumentVersion;
 use App\Models\Department;
+use App\Models\DocumentDistributionLog;
+use App\Models\AuditLog;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -13,73 +16,124 @@ use Illuminate\Support\Facades\DB;
 class DashboardController extends Controller
 {
     /**
-     * Show dashboard.
-     *
-     * - Produce: basic counts, weekly buckets (last 26 weeks),
-     *   donut status counts, recent activity and recent published lists.
-     *
-     * Note: if your DB uses different status names, adjust the status arrays accordingly.
+     * Show Executive QMS Dashboard.
      */
     public function index(Request $request)
     {
-        // basic counts
-        $totalDocuments = Document::count();
-        $totalVersions  = DocumentVersion::count();
-
-        // status counts (adjust status names if your app uses different values)
-        $pendingCount   = DocumentVersion::where('status', 'draft')->count();
-        $approvedCount  = DocumentVersion::whereIn('status', ['approved', 'published'])->count();
-        $rejectedCount  = DocumentVersion::where('status', 'rejected')->count();
-
-        // weekly buckets (last 26 weeks)
-        $weeks = [];
-        $counts = [];
         $now = Carbon::now();
 
-        // Build 26 weeks: W-25 ... W0 (week start = Monday)
-        for ($i = 25; $i >= 0; $i--) {
-            $start = $now->copy()->startOfWeek()->subWeeks($i); // Monday
-            $end   = $start->copy()->endOfWeek();               // Sunday
-            $weeks[] = $start->format('d M');                   // e.g. "07 Jul"
-            $counts[] = DocumentVersion::whereBetween('created_at', [
-                $start->copy()->startOfDay(),
-                $end->copy()->endOfDay(),
-            ])->count();
+        // 1. Executive Summary Cards (6 Cards)
+        $draftCount           = DocumentVersion::where('status', 'draft')->count();
+        $waitingMrCount       = DocumentVersion::where('status', 'submitted')->where('approval_stage', 'MR')->count();
+        $waitingDirectorCount = DocumentVersion::where('status', 'submitted')->where('approval_stage', 'DIRECTOR')->count();
+        $approvedCount        = DocumentVersion::whereIn('status', ['approved', 'published'])->count();
+        $rejectedCount        = DocumentVersion::where('status', 'rejected')->count();
+        $reviewDue30          = Document::whereBetween('next_review_date', [$now, $now->copy()->addDays(30)])->count();
+
+        // 2. Weekly Approval Activity Stacked Bar Chart (Last 12 weeks)
+        $weeks = [];
+        $draftSeries = [];
+        $mrSeries = [];
+        $dirSeries = [];
+        $approvedSeries = [];
+
+        $startLimit = $now->copy()->startOfWeek()->subWeeks(11)->startOfDay();
+        $endLimit = $now->copy()->endOfWeek()->endOfDay();
+
+        $versions = DocumentVersion::whereBetween('created_at', [$startLimit, $endLimit])
+            ->get(['status', 'approval_stage', 'created_at']);
+
+        for ($i = 11; $i >= 0; $i--) {
+            $start = $now->copy()->startOfWeek()->subWeeks($i)->startOfDay();
+            $end   = $start->copy()->endOfWeek()->endOfDay();
+            $weeks[] = $start->format('d M');
+
+            $inWeek = $versions->filter(function ($v) use ($start, $end) {
+                return $v->created_at >= $start && $v->created_at <= $end;
+            });
+
+            $draftSeries[] = $inWeek->filter(function ($v) {
+                return in_array($v->status, ['draft', 'rejected']);
+            })->count();
+
+            $mrSeries[] = $inWeek->filter(function ($v) {
+                return $v->status === 'submitted' && $v->approval_stage === 'MR';
+            })->count();
+
+            $dirSeries[] = $inWeek->filter(function ($v) {
+                return $v->status === 'submitted' && $v->approval_stage === 'DIRECTOR';
+            })->count();
+
+            $approvedSeries[] = $inWeek->filter(function ($v) {
+                return in_array($v->status, ['approved', 'published']);
+            })->count();
         }
 
-        // donut values
-        $pending  = $pendingCount;
-        $approved = $approvedCount;
-        $rejected = $rejectedCount;
-        $other    = max(0, $totalVersions - ($pending + $approved + $rejected));
+        // 3. Document Category Distribution Donut Chart
+        $categoryCounts = Document::join('categories', 'documents.category_id', '=', 'categories.id')
+            ->groupBy('categories.code')
+            ->select('categories.code', DB::raw('count(*) as count'))
+            ->pluck('count', 'code')
+            ->toArray();
+        $totalDocCount = array_sum($categoryCounts);
 
-        // recent lists (eager load to avoid N+1)
+        // 4. Insight Row Cards
+        // Card A: Compliance Health
+        $overdueReview    = Document::where('next_review_date', '<', $now)->count();
+        $expiredDocuments = DocumentVersion::where('status', 'expired')->count();
+
+        // Card B: Distribution Today
+        $previewToday        = DocumentDistributionLog::where('action', 'preview_pdf')->whereDate('created_at', Carbon::today())->count();
+        $downloadToday       = DocumentDistributionLog::where('action', 'download_pdf')->whereDate('created_at', Carbon::today())->count();
+        $controlledCopyToday = DocumentDistributionLog::whereDate('created_at', Carbon::today())->count();
+        $masterDownloadToday = AuditLog::where('event', 'download_master')->whereDate('created_at', Carbon::today())->count();
+
+        // Card C: Approval Performance (Lightweight counters)
+        $pendingMrCount       = $waitingMrCount;
+        $pendingDirectorCount = $waitingDirectorCount;
+        $approvedToday        = DocumentVersion::whereIn('status', ['approved', 'published'])->whereDate('approved_at', Carbon::today())->count();
+        $rejectedToday        = DocumentVersion::where('status', 'rejected')->whereDate('rejected_at', Carbon::today())->count();
+
+        // 5. Recent Activity (Latest 10)
         $recentActivity = DocumentVersion::with(['document', 'creator'])
             ->orderByDesc('created_at')
-            ->limit(15)
-            ->get();
-
-        $recentPublished = DocumentVersion::with('document')
-            ->whereIn('status', ['approved', 'published'])
-            ->orderByDesc('signed_at')
             ->limit(10)
             ->get();
 
-        // return view with compacted data
+        // 6. System Overview Card
+        $activeUsers      = User::count();
+        $documentsAccessed = DocumentDistributionLog::count();
+        $auditTrailEvents = AuditLog::count();
+
         return view('dashboard.index', compact(
-            'totalDocuments',
-            'totalVersions',
-            'pendingCount',
+            'draftCount',
+            'waitingMrCount',
+            'waitingDirectorCount',
             'approvedCount',
             'rejectedCount',
+            'reviewDue30',
             'weeks',
-            'counts',
-            'pending',
-            'approved',
-            'rejected',
-            'other',
+            'draftSeries',
+            'mrSeries',
+            'dirSeries',
+            'approvedSeries',
+            'categoryCounts',
+            'totalDocCount',
+            'overdueReview',
+            'expiredDocuments',
+            'previewToday',
+            'downloadToday',
+            'controlledCopyToday',
+            'masterDownloadToday',
+            'pendingMrCount',
+            'pendingDirectorCount',
+            'approvedToday',
+            'rejectedToday',
             'recentActivity',
-            'recentPublished'
+            'activeUsers',
+            'documentsAccessed',
+            'auditTrailEvents'
         ));
     }
 }
+

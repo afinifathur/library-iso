@@ -173,6 +173,18 @@
     <form method="get" action="{{ route('distribution.index') }}" style="margin-bottom:24px;padding:20px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
       <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:16px; margin-bottom:16px;">
         
+        {{-- Trace ID --}}
+        <div>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Trace ID</label>
+          <input
+            type="text"
+            name="trace_id"
+            placeholder="DISTR-20260706-000065"
+            value="{{ request('trace_id') }}"
+            class="input-modern"
+          >
+        </div>
+
         {{-- Start Date --}}
         <div>
           <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Tanggal Awal</label>
@@ -258,6 +270,7 @@
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #edf2f7;background:#f8fafc;">
             <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:150px;">Waktu</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:200px;">Trace ID</th>
             <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:180px;">Aktivitas</th>
             <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">Dokumen</th>
             <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:90px;">Versi</th>
@@ -275,6 +288,13 @@
                 {{ $log->created_at->format('d-M-Y H:i') }}
               </td>
 
+              {{-- Trace ID --}}
+              <td style="padding:14px 16px; color:#334155;">
+                <a href="{{ route('distribution.index', ['trace_id' => $log->trace_id]) }}" style="color:#1d4ed8; text-decoration:none; font-weight:500;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">
+                  {{ $log->trace_id }}
+                </a>
+              </td>
+
               {{-- Aktivitas --}}
               <td style="padding:14px 16px;">
                 @if($log->action === 'preview_pdf')
@@ -286,9 +306,6 @@
                 @else
                   <span class="badge" style="background:#e2e8f0; color:#475569;">{{ $log->action }}</span>
                 @endif
-                <div style="font-size:0.68rem; color:#94a3b8; font-family:monospace; margin-top:3px;">
-                  {{ $log->trace_id }}
-                </div>
               </td>
 
               {{-- Dokumen --}}
@@ -331,7 +348,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="7" style="padding:40px 16px; text-align:center; color:#94a3b8;">
+              <td colspan="8" style="padding:40px 16px; text-align:center; color:#94a3b8;">
                 <span class="material-symbols-outlined" style="font-size:48px; color:#cbd5e1; display:block; margin-bottom:8px;">assignment_late</span>
                 Belum ada data distribusi tercatat untuk filter ini.
               </td>

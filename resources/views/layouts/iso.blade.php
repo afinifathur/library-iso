@@ -40,7 +40,7 @@
       position: fixed;
       left: 0;
       top: 0;
-      width: 260px;
+      width: 220px;
       height: 100vh;
       background: #ffffff;
       border-right: 1px solid #c3c6d7;
@@ -160,7 +160,7 @@
     .iso-topbar {
       position: fixed;
       top: 0;
-      left: 260px;
+      left: 220px;
       right: 0;
       height: 56px;
       background: #ffffff;
@@ -193,7 +193,7 @@
 
     /* ---- MAIN CONTENT AREA ---- */
     .iso-shell {
-      margin-left: 260px;
+      margin-left: 220px;
       padding-top: 56px;
       min-height: 100vh;
     }
@@ -279,7 +279,7 @@
     /* ---- RESPONSIVE ---- */
     @media (max-width: 768px) {
       .iso-hamburger { display: flex; align-items: center; }
-      .iso-sidebar { transform: translateX(-260px); }
+      .iso-sidebar { transform: translateX(-220px); }
       .iso-sidebar.open { transform: translateX(0); }
       .iso-topbar { left: 0; padding-left: 56px; }
       .iso-shell { margin-left: 0; }

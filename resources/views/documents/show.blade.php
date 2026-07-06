@@ -280,8 +280,8 @@
   </div>
 
   {{-- STEP 2: ACTIVE VERSION PANEL (Professional Dashboard Summary Widget) --}}
-  <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; margin-bottom:24px; box-shadow:0 4px 6px rgba(0,0,0,0.02);">
-    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; border-bottom:1px solid #f1f5f9; padding-bottom:10px;">
+  <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 20px; margin-bottom:16px; box-shadow:0 4px 6px rgba(0,0,0,0.02);">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
       <span class="material-symbols-outlined" style="color:#004ac6; font-size:22px;">verified</span>
       <h3 style="font-size:15px; font-weight:700; color:#1e293b; margin:0;">Active Version Panel</h3>
       <span style="font-size:11px; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:12px; margin-left:auto; font-weight:600;">ISO 9001:2015 Approved</span>
@@ -300,11 +300,11 @@
       }
     </style>
     <div class="active-version-grid">
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Current Version</span>
         <span style="font-size:18px; font-weight:800; color:#0f172a;">{{ $activeVersion->version_label ?? 'v0' }}</span>
       </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Current Status</span>
         @php
           $statusClass = 'status-draft';
@@ -324,26 +324,26 @@
         @endphp
         <span class="status-badge {{ $statusClass }}" style="font-size:12px; padding:2px 10px; font-weight:700;">{{ $statusLabel }}</span>
       </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Approved Date</span>
         <span style="font-size:15px; font-weight:700; color:#0f172a;">{{ $activeApprovedDate }}</span>
       </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Approved By</span>
         <span style="font-size:14px; font-weight:700; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;" title="{{ $activeApprovedBy }}">{{ $activeApprovedBy }}</span>
       </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Total Versions</span>
         <span style="font-size:18px; font-weight:800; color:#0f172a;">{{ $versionHistory->count() }}</span>
       </div>
-      <div style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid #f1f5f9;">
+      <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Last Revision Date</span>
         <span style="font-size:15px; font-weight:700; color:#0f172a;">{{ $document->revision_date ? Carbon::parse($document->revision_date)->format('d M Y') : '-' }}</span>
       </div>
     </div>
   </div>
 
-  <div style="display:grid; grid-template-columns: 1fr 340px; gap:20px; align-items:flex-start;">
+  <div class="document-grid">
     
     {{-- LEFT COLUMN: Workspace, Content, Timeline, Logs --}}
     <div style="display:flex; flex-direction:column; gap:24px;">
@@ -351,22 +351,22 @@
       {{-- STEP 3: REVISION WORKSPACE REMOVED --}}
 
       {{-- PDF / Text Preview Container --}}
-      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:20px; box-shadow:0 4px 6px rgba(0,0,0,0.02);">
+      <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px; box-shadow:0 4px 6px rgba(0,0,0,0.02);">
         @if($pdfAvailable && $pdfUrl)
-          <div id="pdfViewerWrap" style="margin-bottom:20px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; background:#f8fafc; padding:8px 12px; border-radius:6px; border:1px solid #f1f5f9;">
+          <div id="pdfViewerWrap" style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; background:#f8fafc; padding:4px 8px; border-radius:6px; border:1px solid #f1f5f9;">
               <div style="display:flex; gap:6px; align-items:center;">
-                <button id="pdfZoomIn" type="button" class="btn-small" style="background:#fff; border:1px solid #e2e8f0; font-weight:700; cursor:pointer;" title="Zoom in">+</button>
-                <button id="pdfZoomOut" type="button" class="btn-small" style="background:#fff; border:1px solid #e2e8f0; font-weight:700; cursor:pointer;" title="Zoom out">−</button>
+                <button id="pdfZoomIn" type="button" class="btn-small" style="background:#fff; border:1px solid #e2e8f0; font-weight:700; cursor:pointer; padding: 2px 8px;" title="Zoom in">+</button>
+                <button id="pdfZoomOut" type="button" class="btn-small" style="background:#fff; border:1px solid #e2e8f0; font-weight:700; cursor:pointer; padding: 2px 8px;" title="Zoom out">−</button>
                 <span id="pdfZoomPct" class="small-muted" style="margin-left:6px; font-weight:600;">100%</span>
               </div>
               <div style="display:flex; gap:6px;">
-                <button id="pdfClose" type="button" class="btn-small" style="background:#fee2e2; color:#ef4444; border:1px solid #fecaca; font-weight:600; cursor:pointer;">Close</button>
+                <button id="pdfClose" type="button" class="btn-small" style="background:#fee2e2; color:#ef4444; border:1px solid #fecaca; font-weight:600; cursor:pointer; padding: 2px 8px;">Close</button>
               </div>
             </div>
 
             <div style="border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#525659;">
-              <iframe id="pdfIframe" src="{{ $pdfUrl }}" width="100%" height="700" frameborder="0" style="display:block; border:0; transform-origin:top left; transition: transform 0.1s ease;"></iframe>
+              <iframe id="pdfIframe" src="{{ $pdfUrl }}" width="100%" frameborder="0" style="display:block; border:0; transform-origin:top left; transition: transform 0.1s ease; min-height: 800px; height: calc(100vh - 240px);"></iframe>
             </div>
           </div>
         @else
@@ -622,20 +622,20 @@
     </div>
 
     {{-- RIGHT COLUMN: Metadata & Sidebar details --}}
-    <div style="display:flex; flex-direction:column; gap:16px;">
+    <div style="display:flex; flex-direction:column; gap:12px;">
       
       {{-- Document Details Sidebar --}}
-      <div class="card" style="padding:16px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
+      <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
           <span class="material-symbols-outlined" style="font-size:18px;">info</span> Document Information
         </h3>
-        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Department</span>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Department</span>
             <span style="font-weight:600; color:#1e293b;">{{ optional($document->department)->name ?? '-' }}</span>
           </div>
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Category</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Category</span>
             <span style="font-weight:600; color:#1e293b;">
               @php
                 $catLabel = '-';
@@ -655,47 +655,47 @@
               {{ $catLabel }}
             </span>
           </div>
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Revision Number</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Revision Number</span>
             <span style="font-weight:600; color:#1e293b;">Rev. {{ str_pad((string)($document->revision_number ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
           </div>
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Effective Date</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Effective Date</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->revision_date ? Carbon::parse($document->revision_date)->format('d M Y') : '-' }}</span>
           </div>
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Owner</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Owner</span>
             <span style="font-weight:600; color:#1e293b;">{{ optional($currentVersion)->creator->name ?? 'System' }}</span>
           </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748b;">ISO Clause</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">ISO Clause</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->short_code ?? '8.4.2' }}</span>
           </div>
         </div>
       </div>
 
       {{-- Review Schedule Card --}}
-      <div class="card" style="padding:16px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
+      <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
           <span class="material-symbols-outlined" style="font-size:18px;">calendar_today</span> Review Schedule
         </h3>
-        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Last Review</span>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Last Review</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->revision_date ? Carbon::parse($document->revision_date)->format('d M Y') : '-' }}</span>
           </div>
           @php
             $nextReview = $document->next_review_date;
             $isOverdue = $nextReview && $nextReview->isPast();
           @endphp
-          <div style="display:flex; justify-content:space-between; padding-bottom:4px; border-bottom:1px dashed #f1f5f9;">
-            <span style="color:#64748b;">Next Review</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Next Review</span>
             <span style="font-weight:600; @if($isOverdue) color:#ef4444; @else color:#1e293b; @endif">
               {{ $nextReview ? Carbon::parse($nextReview)->format('d M Y') : '-' }}
             </span>
           </div>
-          <div style="display:flex; justify-content:space-between;">
-            <span style="color:#64748b;">Frequency</span>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Frequency</span>
             <span style="font-weight:600; color:#1e293b;">
               @if($document->review_frequency == 12)
                 Annual
@@ -714,7 +714,7 @@
       </div>
 
       {{-- Related Documents --}}
-      <div class="card" style="padding:16px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
+      <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
           <span class="material-symbols-outlined" style="font-size:18px;">link</span> Related Documents
         </h3>
@@ -734,48 +734,48 @@
       </div>
 
       {{-- Storage Metadata --}}
-      <div class="card" style="padding:16px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; box-shadow:none;">
-        <p style="font-size:11px; font-weight:700; color:#475569; text-transform:uppercase; margin:0 0 10px; letter-spacing:0.05em;">Storage Metadata</p>
-        <table style="width:100%; font-size:12px; border-collapse:collapse;">
-          <tbody>
-            <tr>
-              <td style="padding:4px 0; color:#64748b;">Format</td>
-              <td style="padding:4px 0; font-weight:600; color:#1e293b; text-align:right;">
-                {{ $currentVersion ? (explode('/', $currentVersion->file_mime ?? '')[1] ?? 'PDF') : 'PDF' }}
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0; color:#64748b;">Size</td>
-              <td style="padding:4px 0; font-weight:600; color:#1e293b; text-align:right;">
-                @php
-                  $size = '2.4 MB';
-                  if ($currentVersion && $currentVersion->pdf_path) {
-                      try {
-                          $disk = Storage::disk('documents');
-                          if ($disk->exists($currentVersion->pdf_path)) {
-                              $bytes = $disk->size($currentVersion->pdf_path);
-                              $size = round($bytes / (1024 * 1024), 2) . ' MB';
-                          }
-                      } catch (\Throwable $e) {}
-                  }
-                @endphp
-                {{ $size }}
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:4px 0; color:#64748b;">Retention</td>
-              <td style="padding:4px 0; font-weight:600; color:#1e293b; text-align:right;">10 Years</td>
-            </tr>
-            @if($currentVersion && $currentVersion->checksum)
-              <tr>
-                <td style="padding:4px 0; color:#64748b; vertical-align:top;">SHA-256</td>
-                <td style="padding:4px 0; font-weight:600; color:#1e293b; text-align:right; font-family:var(--mono-font); font-size:10px; word-break:break-all; max-width:180px;">
-                  {{ substr($currentVersion->checksum, 0, 16) }}...
-                </td>
-              </tr>
-            @endif
-          </tbody>
-        </table>
+      <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#f8fafc; box-shadow:none;">
+        <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
+          <span class="material-symbols-outlined" style="font-size:18px;">storage</span> Storage Metadata
+        </h3>
+        <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Format</span>
+            <span style="font-weight:600; color:#1e293b;">
+              {{ $currentVersion ? (explode('/', $currentVersion->file_mime ?? '')[1] ?? 'PDF') : 'PDF' }}
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Size</span>
+            <span style="font-weight:600; color:#1e293b;">
+              @php
+                $size = '2.4 MB';
+                if ($currentVersion && $currentVersion->pdf_path) {
+                    try {
+                        $disk = Storage::disk('documents');
+                        if ($disk->exists($currentVersion->pdf_path)) {
+                            $bytes = $disk->size($currentVersion->pdf_path);
+                            $size = round($bytes / (1024 * 1024), 2) . ' MB';
+                        }
+                    } catch (\Throwable $e) {}
+                }
+              @endphp
+              {{ $size }}
+            </span>
+          </div>
+          <div style="display:flex; align-items:baseline;">
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Retention</span>
+            <span style="font-weight:600; color:#1e293b;">10 Years</span>
+          </div>
+          @if($currentVersion && $currentVersion->checksum)
+            <div style="display:flex; align-items:baseline;">
+              <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">SHA-256</span>
+              <span style="font-weight:600; color:#1e293b; font-family:var(--mono-font); font-size:11px; word-break:break-all; max-width:180px;">
+                {{ substr($currentVersion->checksum, 0, 16) }}...
+              </span>
+            </div>
+          @endif
+        </div>
       </div>
 
     </div>
@@ -910,6 +910,17 @@
 
 {{-- Styling overrides --}}
 <style>
+  .document-grid {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  @media (max-width: 991px) {
+    .document-grid {
+      grid-template-columns: 1fr;
+    }
+  }
   .btn-small { display:inline-block; padding:4px 10px; border-radius:4px; text-decoration:none; font-size:12px; }
   .small-muted { color:#64748b; font-size:12px; }
   #pdfIframe { transition: transform 0.12s ease; }
@@ -983,7 +994,8 @@
       currentZoom = Math.max(0.5, Math.min(2.5, z));
       if (pdfIframe) {
         pdfIframe.style.transform = 'scale(' + currentZoom + ')';
-        pdfIframe.style.height = (700 / currentZoom) + 'px';
+        pdfIframe.style.height = 'calc((100vh - 240px) / ' + currentZoom + ')';
+        pdfIframe.style.minHeight = (800 / currentZoom) + 'px';
       }
       if (pdfZoomPct) pdfZoomPct.textContent = Math.round(currentZoom * 100) + '%';
     }

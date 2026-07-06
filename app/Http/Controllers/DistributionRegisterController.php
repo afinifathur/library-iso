@@ -19,6 +19,16 @@ class DistributionRegisterController extends Controller
 
         $query = DocumentDistributionLog::orderBy('created_at', 'desc');
 
+        // Apply Trace ID filter
+        if ($request->filled('trace_id')) {
+            $traceId = $request->input('trace_id');
+            if (str_starts_with($traceId, 'DISTR-')) {
+                $query->where('trace_id', $traceId);
+            } else {
+                $query->where('trace_id', 'like', "%{$traceId}%");
+            }
+        }
+
         // Apply Date range filters
         if ($request->filled('start_date')) {
             try {
@@ -88,8 +98,8 @@ class DistributionRegisterController extends Controller
 
             // CSV Headers
             fputcsv($file, [
-                'Trace ID',
                 'Waktu',
+                'Trace ID',
                 'Aktivitas',
                 'Kode Dokumen',
                 'Judul Dokumen',
@@ -113,8 +123,8 @@ class DistributionRegisterController extends Controller
                     };
 
                     fputcsv($file, [
-                        $log->trace_id,
                         $log->created_at->format('d-M-Y H:i:s'),
+                        $log->trace_id,
                         $activity,
                         $log->doc_code ?? '-',
                         $log->document_title ?? '-',
