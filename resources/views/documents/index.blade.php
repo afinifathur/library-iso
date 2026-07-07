@@ -190,12 +190,12 @@
       <table style="width:100%;border-collapse:collapse;min-width:1000px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #edf2f7;background:#f8fafc;">
-            <th style="width:13%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;border-top-left-radius:8px;border-bottom-left-radius:8px;">Kode Dokumen</th>
-            <th style="width:38%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Judul</th>
-            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Dept</th>
-            <th style="width:12%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Revisi</th>
-            <th style="width:17%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Status Terbaru</th>
-            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-top-right-radius:8px;border-bottom-right-radius:8px;">Aksi</th>
+            <th style="width:15%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;border-top-left-radius:8px;border-bottom-left-radius:8px;">Document Code</th>
+            <th style="width:45%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Title</th>
+            <th style="width:12%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Department</th>
+            <th style="width:8%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Revision</th>
+            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Status</th>
+            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-top-right-radius:8px;border-bottom-right-radius:8px;">Action</th>
           </tr>
         </thead>
 
@@ -204,72 +204,46 @@
           <tr style="border-bottom:1px solid #f1f5f9;transition:background-color 0.15s;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='transparent'">
             
             {{-- Code --}}
-            <td style="width:13%;padding:12px 12px;font-weight:600;color:#0f172a;font-family:Consolas, Monaco, monospace;font-size:0.9rem;vertical-align:middle;white-space:nowrap;">
+            <td style="width:15%;padding:10px 12px;font-weight:600;color:#0f172a;font-family:Consolas, Monaco, monospace;font-size:0.9rem;vertical-align:middle;white-space:nowrap;">
               {{ $d->doc_code }}
             </td>
 
             {{-- Title --}}
-            <td style="width:38%;padding:12px 12px;vertical-align:middle;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <td style="width:45%;padding:10px 12px;vertical-align:middle;max-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
               <a href="{{ route('documents.show', $d->id) }}" title="{{ $d->title }}" style="color:#2563eb;text-decoration:none;font-weight:600;font-size:0.95rem;transition:color 0.15s;" onmouseover="this.style.color='#1d4ed8'" onmouseout="this.style.color='#2563eb'">
                 {{ $d->title }}
               </a>
             </td>
 
             {{-- Dept --}}
-            <td style="width:10%;padding:12px 12px;color:#475569;font-size:0.9rem;vertical-align:middle;">
+            <td style="width:12%;padding:10px 12px;color:#475569;font-size:0.9rem;vertical-align:middle;">
               <span style="background:#f1f5f9;color:#475569;padding:4px 8px;border-radius:6px;font-weight:500;">
                 {{ $d->department->code ?? '-' }}
               </span>
             </td>
 
             {{-- Revision --}}
-            <td style="width:12%;padding:12px 12px;font-size:0.9rem;color:#334155;vertical-align:middle;">
-              <span style="font-weight:600;color:#0f172a;">Rev {{ $d->revision_number ?? 0 }}</span>
-              <div style="font-size:0.75rem;color:#64748b;margin-top:2px;">
-                @php
-                  $dt = $d->revision_date ?? null;
-                  if (!is_null($dt) && !($dt instanceof \Carbon\Carbon)) {
-                      try { $dt = \Illuminate\Support\Carbon::parse($dt); }
-                      catch (\Throwable $e) { $dt = null; }
-                  }
-                @endphp
-                {{ $dt ? $dt->format('Y-m-d') : '-' }}
-              </div>
+            <td style="width:8%;padding:10px 12px;font-size:0.9rem;color:#334155;vertical-align:middle;white-space:nowrap;">
+              <span style="font-weight:600;color:#0f172a;">Rev. {{ str_pad((string)($d->revision_number ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
             </td>
 
-            {{-- Latest Version --}}
-            <td style="width:17%;padding:12px 12px;font-size:0.9rem;vertical-align:middle;">
+            {{-- Status --}}
+            <td style="width:10%;padding:10px 12px;font-size:0.9rem;vertical-align:middle;">
               @if($d->currentVersion)
-                <div style="display:flex;flex-direction:column;gap:4px;">
-                  
-                  <span style="font-family:Consolas, monospace;font-weight:700;color:#0f172a;font-size:0.95rem;">
-                    {{ $d->currentVersion->version_label }}
-                  </span>
-
-                  <div style="font-size:0.8rem;color:#475569;display:flex;align-items:center;gap:6px;font-weight:500;">
-                    @php
-                      $status = strtolower($d->currentVersion->status);
-                      $statusColor = '#1d4ed8'; // default
-                      if ($status === 'approved') $statusColor = '#059669';
-                      elseif ($status === 'rejected') $statusColor = '#dc2626';
-                      
-                      $textType = 'no-text';
-                      if ($d->currentVersion->pasted_text) $textType = 'Pasted';
-                      elseif ($d->currentVersion->plain_text) $textType = 'Indexed';
-                    @endphp
-                    <span style="color:{{ $statusColor }};font-weight:600;">{{ ucfirst($status) }}</span>
-                    <span style="color:#cbd5e1;">•</span>
-                    <span style="color:#64748b;">{{ $textType }}</span>
-                  </div>
-
-                </div>
+                @php
+                  $status = strtolower($d->currentVersion->status);
+                  $statusColor = '#1d4ed8'; // default
+                  if ($status === 'approved') $statusColor = '#059669';
+                  elseif ($status === 'rejected') $statusColor = '#dc2626';
+                @endphp
+                <span style="color:{{ $statusColor }};font-weight:600;">{{ ucfirst($status) }}</span>
               @else
                 <span style="color:#94a3b8">-</span>
               @endif
             </td>
 
             {{-- Actions --}}
-            <td style="width:10%;padding:12px 12px;text-align:right;vertical-align:middle;white-space:nowrap;">
+            <td style="width:10%;padding:10px 12px;text-align:right;vertical-align:middle;white-space:nowrap;">
               <a href="{{ route('documents.show', $d->id) }}" style="display:inline-block;padding:6px 18px;background:#1d4ed8;color:#ffffff;border-radius:999px;font-weight:600;text-decoration:none;font-size:0.88rem;border:1px solid #1d4ed8;transition:0.15s;" onmouseover="this.style.background='#1e40af'" onmouseout="this.style.background='#1d4ed8'">
                 Detail
               </a>

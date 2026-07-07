@@ -49,8 +49,12 @@ class ReviewController extends Controller
             'review_date' => Carbon::now(),
         ]);
 
+        $now = Carbon::now();
+        $frequency = $document->review_frequency ?? 12;
+
         $document->update([
-            'next_review_date' => Carbon::now()->addMonths($document->review_frequency ?? 12),
+            'last_review_date' => $now,
+            'next_review_date' => $now->copy()->addMonths($frequency),
         ]);
 
         $this->maybeAudit('document_review_still_relevant', $user->id, $document->id, $document->current_version_id, $request->ip(), ['note' => $note]);
@@ -63,6 +67,16 @@ class ReviewController extends Controller
         $user = Auth::user();
         if (!$user || !$user->hasAnyRole(['kabag','admin','mr','director'])) {
             abort(403, 'Unauthorized.');
+        }
+
+        // Prevent multiple drafts/submitted versions (Task 8 / 6)
+        $existing = \App\Models\DocumentVersion::where('document_id', $document->id)
+            ->whereIn('status', ['draft', 'submitted'])
+            ->first();
+
+        if ($existing) {
+            return redirect()->route('versions.show', $existing->id)
+                ->with('error', 'Dokumen ini sudah memiliki Draft Revision yang masih aktif. Silakan lanjutkan revisi tersebut.');
         }
 
         $request->validate([
@@ -81,7 +95,9 @@ class ReviewController extends Controller
 
         $this->maybeAudit('document_review_needs_revision', $user->id, $document->id, $document->current_version_id, $request->ip(), ['note' => $note]);
 
-        return redirect()->route('documents.show', [$document->id, 'edit' => '1'])->with('success', 'Review selesai: Revisi diperlukan. Silakan buat draf versi baru untuk dokumen ini.');
+        return redirect()->route('versions.create', [
+            'document_id' => $document->id
+        ])->with('success', 'Review selesai: Revisi diperlukan. Silakan buat draf versi baru untuk dokumen ini.');
     }
 
     protected function maybeAudit(string $event, $userId = null, $documentId = null, $documentVersionId = null, $ip = null, $detail = [])

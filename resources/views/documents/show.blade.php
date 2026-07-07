@@ -301,8 +301,12 @@
     </style>
     <div class="active-version-grid">
       <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
-        <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Current Version</span>
-        <span style="font-size:18px; font-weight:800; color:#0f172a;">{{ $activeVersion->version_label ?? 'v0' }}</span>
+        <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:flex; align-items:center; gap:4px; margin-bottom:4px;">
+          Digital Version
+          <span class="material-symbols-outlined" style="font-size:14px; cursor:help; color:#94a3b8; vertical-align:middle;" title="Digital Version represents the internal Library-ISO document lifecycle (drafts, rejections, approvals, and uploads).&#10;&#10;It is different from the official Revision Number printed inside the controlled document.">info</span>
+        </span>
+        <span style="font-size:18px; font-weight:800; color:#0f172a; display:block; margin-bottom:2px;">{{ $activeVersion->version_label ?? 'v0' }}</span>
+        <span style="font-size:10px; color:#94a3b8; display:block; line-height:1.2;">Internal Library-ISO lifecycle.</span>
       </div>
       <div style="background:#f8fafc; padding:6px 12px; border-radius:8px; border:1px solid #f1f5f9;">
         <span style="font-size:11px; text-transform:uppercase; color:#64748b; font-weight:700; display:block; margin-bottom:4px;">Current Status</span>
@@ -655,9 +659,12 @@
               {{ $catLabel }}
             </span>
           </div>
-          <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Revision Number</span>
-            <span style="font-weight:600; color:#1e293b;">Rev. {{ str_pad((string)($document->revision_number ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
+          <div>
+            <div style="display:flex; align-items:baseline;">
+              <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Revision Number</span>
+              <span style="font-weight:600; color:#1e293b;">Rev. {{ str_pad((string)($document->revision_number ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
+            </div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Official document revision.</div>
           </div>
           <div style="display:flex; align-items:baseline;">
             <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Effective Date</span>

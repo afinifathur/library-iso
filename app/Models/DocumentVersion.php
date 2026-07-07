@@ -143,6 +143,13 @@ class DocumentVersion extends Model
                 if (\Illuminate\Support\Facades\Schema::hasColumn($doc->getTable(), 'revision_number')) {
                     $doc->revision_number = max(1, (int)($doc->revision_number ?? 0) + 1);
                 }
+                if (\Illuminate\Support\Facades\Schema::hasColumn($doc->getTable(), 'last_review_date')) {
+                    $doc->last_review_date = $this->approved_at;
+                }
+                if (\Illuminate\Support\Facades\Schema::hasColumn($doc->getTable(), 'next_review_date')) {
+                    $frequency = $doc->review_frequency ?? 12;
+                    $doc->next_review_date = $this->approved_at->copy()->addMonths($frequency);
+                }
                 $doc->approved_by = $userId;
                 $doc->approved_at = $this->approved_at;
                 $doc->save();

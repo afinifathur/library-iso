@@ -223,10 +223,17 @@ class DocumentController extends Controller
         }
         $disk = $this->getDisk();
 
+        $hasFile = $request->hasFile('file') || $request->hasFile('master_file');
+        $hasPastedText = $request->filled('pasted_text');
+
         // find existing version to update (draft by this user) or use provided version id
         $version = null;
         if (!empty($validated['version_id'])) {
             $version = DocumentVersion::where('document_id', $document->id)->where('id', $validated['version_id'])->first();
+            // Guard: Never modify approved/superseded version (Task 5)
+            if ($version && in_array(strtolower($version->status), ['approved', 'superseded'])) {
+                $version = null;
+            }
         }
         if (! $version) {
             $version = DocumentVersion::where('document_id', $document->id)
@@ -235,6 +242,12 @@ class DocumentController extends Controller
                 ->where('created_by', $user->id)
                 ->latest('id')
                 ->first();
+        }
+
+        // If no draft exists and no files/pasted_text are submitted, do not create a version (metadata-only update)
+        if (! $version && ! $hasFile && ! $hasPastedText) {
+            Cache::forget('dashboard.payload');
+            return redirect()->route('documents.show', $document->id)->with('success', 'Metadata updated.');
         }
 
         if (! $version) {

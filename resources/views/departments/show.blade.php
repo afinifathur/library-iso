@@ -72,8 +72,8 @@
               <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;border-top-left-radius:8px;border-bottom-left-radius:8px;width:180px;">Kode Dokumen</th>
               <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Judul</th>
               <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;width:120px;">Dept</th>
-              <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;width:140px;">Revisi</th>
-              <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;width:180px;">Status Terbaru</th>
+              <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;width:140px;">Revision</th>
+              <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;width:180px;">Digital Version</th>
               <th style="padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-top-right-radius:8px;border-bottom-right-radius:8px;width:120px;">Aksi</th>
             </tr>
           </thead>

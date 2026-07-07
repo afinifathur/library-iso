@@ -32,6 +32,7 @@ class Document extends Model
         'related_links',       // <== tambahan: JSON array link terkait
         'next_review_date',
         'review_frequency',
+        'last_review_date',
     ];
 
     /**
@@ -45,6 +46,7 @@ class Document extends Model
         'revision_date'       => 'datetime',
         'approved_at'         => 'datetime',
         'next_review_date'    => 'datetime',
+        'last_review_date'    => 'datetime',
         'doc_number'          => 'integer',
         'revision_number'     => 'integer',
         'department_id'       => 'integer',
