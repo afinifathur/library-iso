@@ -779,12 +779,10 @@ class DocumentController extends Controller
 
         // MR forwards to DIRECTOR
         if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole(['mr'])) {
-            // Self-approval check:
-            if ($version->created_by === $user->id && !$user->hasRole('admin')) {
-                return back()->with('error', 'Self-approval is prohibited for MR reviews.');
-            }
+            $isSelf = $version->created_by === $user->id;
+            $logNote = $isSelf ? 'Approved by MR (Self)' : 'Forwarded to Director';
 
-            DB::transaction(function () use ($version, $user) {
+            DB::transaction(function () use ($version, $user, $logNote) {
                 $version->update([
                     'status' => 'submitted',
                     'approval_stage' => 'DIRECTOR',
@@ -799,7 +797,7 @@ class DocumentController extends Controller
                         'user_id'             => $user->id,
                         'role'                => 'mr',
                         'action'              => 'forward_to_director',
-                        'note'                => 'Forwarded to Director',
+                        'note'                => $logNote,
                         'created_at'          => now(),
                         'updated_at'          => now(),
                     ]);

@@ -237,3 +237,68 @@ test('director can approve director stage and finalize', function () {
     expect($versionDir->status)->toBe('approved');
     expect($versionDir->approval_stage)->toBe('DONE');
 });
+
+test('mr user is permitted to self-approve version created by themselves and a correct audit log is recorded', function () {
+    $doc = Document::create([
+        'doc_code' => 'DP-MR-01',
+        'title' => 'Doc 1',
+        'department_id' => 1,
+    ]);
+
+    $mr = User::factory()->create();
+    $mr->assignRole('mr');
+
+    $versionMR = DocumentVersion::create([
+        'document_id' => $doc->id,
+        'version_label' => 'v-mr-self-test',
+        'status' => 'submitted',
+        'approval_stage' => 'MR',
+        'created_by' => $mr->id,
+    ]);
+
+    // MR approves their own submitted version
+    $response = $this->actingAs($mr)->post(route('approval.approve', $versionMR->id));
+    $response->assertStatus(302);
+
+    $versionMR->refresh();
+    expect($versionMR->approval_stage)->toBe('DIRECTOR');
+
+    // Verify approval log note is 'Approved by MR (Self)'
+    $log = \DB::table('approval_logs')
+        ->where('document_version_id', $versionMR->id)
+        ->where('user_id', $mr->id)
+        ->first();
+
+    expect($log)->not->toBeNull();
+    expect($log->note)->toBe('Approved by MR (Self)');
+    expect($log->role)->toBe('mr');
+    expect($log->action)->toBe('approve');
+});
+
+test('director user is still blocked from self-approving version created by themselves', function () {
+    $doc = Document::create([
+        'doc_code' => 'DP-MR-01',
+        'title' => 'Doc 1',
+        'department_id' => 1,
+    ]);
+
+    $director = User::factory()->create();
+    $director->assignRole('director');
+
+    $versionDir = DocumentVersion::create([
+        'document_id' => $doc->id,
+        'version_label' => 'v-dir-self-test',
+        'status' => 'submitted',
+        'approval_stage' => 'DIRECTOR',
+        'created_by' => $director->id,
+    ]);
+
+    // Director tries to approve their own submitted version -> must be blocked
+    $response = $this->actingAs($director)->post(route('approval.approve', $versionDir->id));
+    $response->assertStatus(302);
+    $response->assertSessionHas('error', 'Self-approval is prohibited for Director reviews.');
+
+    $versionDir->refresh();
+    expect($versionDir->status)->toBe('submitted'); // remains unchanged
+});
+

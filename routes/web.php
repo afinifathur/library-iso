@@ -211,6 +211,13 @@ Route::middleware('auth')->group(function () {
         Route::post('{document}/still-relevant', [ReviewController::class, 'stillRelevant'])->name('stillRelevant');
         Route::post('{document}/needs-revision', [ReviewController::class, 'needsRevision'])->name('needsRevision');
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Measurement Assets (ISO 9001:2015 Clause 7.1.5)
+    |--------------------------------------------------------------------------
+    */
+    Route::resource('measurement-assets', \App\Http\Controllers\MeasurementAssetController::class);
 });
 
 /*

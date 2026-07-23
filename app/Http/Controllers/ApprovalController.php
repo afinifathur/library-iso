@@ -125,15 +125,10 @@ class ApprovalController extends Controller
         try {
             // MR (or Admin acting as MR) -> forward to DIRECTOR
             if ($actingRole === 'mr') {
-                if ($version->created_by === $user->id && !$user->hasRole('admin')) {
-                    $error = 'Self-approval is prohibited for MR reviews.';
-                    if ($request->wantsJson()) {
-                        return response()->json(['message' => $error], 403);
-                    }
-                    return redirect()->back()->with('error', $error);
-                }
+                $isSelf = $version->created_by === $user->id;
+                $logNote = $isSelf ? 'Approved by MR (Self)' : 'Forwarded to Director';
 
-                DB::transaction(function () use ($version, $user, $request) {
+                DB::transaction(function () use ($version, $user, $request, $logNote) {
                     $version->update([
                         'approval_stage' => 'DIRECTOR',
                         'status' => 'submitted',
@@ -141,7 +136,7 @@ class ApprovalController extends Controller
                         'submitted_at' => Carbon::now(),
                     ]);
 
-                    $this->insertApprovalLog($version->id, $user->id, 'mr', 'approve', 'Forwarded to Director');
+                    $this->insertApprovalLog($version->id, $user->id, 'mr', 'approve', $logNote);
                     $this->maybeAudit('mr_forward_version', $user->id, $version->document_id, $version->id, $request->ip(), ['stage' => 'DIRECTOR']);
                 });
 

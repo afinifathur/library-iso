@@ -417,6 +417,17 @@
       </a>
     </div>
 
+    {{-- MEASUREMENT group --}}
+    <div class="iso-nav-group">
+      <span class="iso-nav-group-label">Measurement</span>
+
+      <a href="{{ route('measurement-assets.index') }}"
+         class="iso-nav-link {{ request()->routeIs('measurement-assets.*') ? 'active' : '' }}">
+        <span class="material-symbols-outlined">monitoring</span>
+        Monitoring & Measuring Resources
+      </a>
+    </div>
+
     {{-- QUALITY MANAGEMENT group --}}
     <div class="iso-nav-group">
       <span class="iso-nav-group-label">Quality Management</span>
