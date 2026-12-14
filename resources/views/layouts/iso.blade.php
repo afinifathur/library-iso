@@ -335,10 +335,45 @@
       </a>
 
       <a href="{{ route('documents.index') }}"
-         class="iso-nav-link {{ request()->routeIs('documents.*') || request()->routeIs('versions.*') ? 'active' : '' }}">
+         class="iso-nav-link {{ (request()->routeIs('documents.*') && !request()->routeIs('documents.explorer') && !request()->routeIs('documents.graph*')) || request()->routeIs('versions.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">description</span>
         Documents
       </a>
+
+      <a href="{{ route('documents.explorer') }}"
+         class="iso-nav-link {{ request()->routeIs('documents.explorer') ? 'active' : '' }}">
+        <span class="material-symbols-outlined">inventory_2</span>
+        Document Explorer
+      </a>
+
+      <a href="{{ route('documents.graph') }}"
+         class="iso-nav-link {{ request()->routeIs('documents.graph*') ? 'active' : '' }}">
+        <span class="material-symbols-outlined">account_tree</span>
+        Graph View
+      </a>
+
+      @auth
+        @if(auth()->user()->can('viewAnyProposal', \App\Models\DocumentRelationProposal::class))
+          @php
+            $scopedRelPending = \App\Models\DocumentRelationProposal::visibleTo(auth()->user())
+                ->whereIn('status', ['pending_review', 'clarification_needed'])
+                ->count();
+          @endphp
+          <a href="{{ route('relations.proposals.index') }}"
+             class="iso-nav-link {{ request()->routeIs('relations.proposals.*') ? 'active' : '' }}"
+             style="justify-content:space-between;">
+            <span style="display:inline-flex;align-items:center;gap:10px;">
+              <span class="material-symbols-outlined">hub</span>
+              Relationship Review
+            </span>
+            @if($scopedRelPending > 0)
+              <span style="background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;">
+                {{ $scopedRelPending }}
+              </span>
+            @endif
+          </a>
+        @endif
+      @endauth
 
       @auth
         @if(auth()->user()->hasAnyRole(['kabag','admin','mr','director']))

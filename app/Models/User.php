@@ -51,4 +51,39 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Department::class, 'department_id');
     }
+
+    public function managedDepartments()
+    {
+        return $this->hasMany(Department::class, 'manager_id');
+    }
+
+    /**
+     * Department IDs within the user's scope (assigned department + managed departments).
+     */
+    public function accessibleDepartmentIds(): array
+    {
+        $ids = [];
+        if (!empty($this->department_id)) {
+            $ids[] = (int) $this->department_id;
+        }
+
+        $managed = $this->managedDepartments()->pluck('id')->map(fn ($id) => (int) $id)->all();
+
+        return array_values(array_unique(array_merge($ids, $managed)));
+    }
+
+    public function proposedRelations()
+    {
+        return $this->hasMany(DocumentRelationProposal::class, 'proposed_by');
+    }
+
+    public function reviewedRelations()
+    {
+        return $this->hasMany(DocumentRelationProposal::class, 'reviewed_by');
+    }
+
+    public function approvedRelations()
+    {
+        return $this->hasMany(DocumentRelation::class, 'approved_by');
+    }
 }

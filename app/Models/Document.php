@@ -81,6 +81,15 @@ class Document extends Model
     }
 
     /**
+     * Relasi ke Category menggunakan foreign key category_id.
+     * Dinamai categoryRecord agar tidak bentrok dengan kolom legacy 'category'.
+     */
+    public function categoryRecord(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    /**
      * Semua versi dokumen.
      */
     public function versions(): HasMany
@@ -99,6 +108,34 @@ class Document extends Model
     public function currentVersion(): HasOne
     {
         return $this->hasOne(DocumentVersion::class)->latestOfMany();
+    }
+
+    /**
+     * Versi aktif resmi yang dirujuk oleh current_version_id.
+     */
+    public function activeVersion(): BelongsTo
+    {
+        return $this->belongsTo(DocumentVersion::class, 'current_version_id');
+    }
+
+    public function outgoingRelations(): HasMany
+    {
+        return $this->hasMany(DocumentRelation::class, 'document_id');
+    }
+
+    public function incomingRelations(): HasMany
+    {
+        return $this->hasMany(DocumentRelation::class, 'related_document_id');
+    }
+
+    public function outgoingRelationProposals(): HasMany
+    {
+        return $this->hasMany(DocumentRelationProposal::class, 'source_document_id');
+    }
+
+    public function incomingRelationProposals(): HasMany
+    {
+        return $this->hasMany(DocumentRelationProposal::class, 'target_document_id');
     }
 
     /* -------------------------
@@ -157,6 +194,14 @@ class Document extends Model
      */
     protected static function booted(): void
     {
+        static::deleting(function (Document $doc) {
+            if ($doc->outgoingRelations()->exists() || $doc->incomingRelations()->exists()) {
+                throw new \DomainException(
+                    "Dokumen {$doc->doc_code} tidak dapat dihapus permanen karena masih memiliki official document relationship (aktif atau terarsip)."
+                );
+            }
+        });
+
         static::creating(function (Document $doc) {
             // ── Auto-assign department_id from doc_code prefix (Phase D2B) ──────
             // If doc_code is known but department_id is not yet set, resolve it

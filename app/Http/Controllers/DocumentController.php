@@ -947,6 +947,8 @@ class DocumentController extends Controller
         }
 
         $relatedLinks = $this->normalizeRelatedLinks($document);
+        $impactData = app(\App\Services\DocumentRelationImpactService::class)
+            ->getImpactSummary($document, request()->user());
 
         if ($version && (! property_exists($version,'signature') || $version->signature === null)) {
             $version->signature = (object)['signed_at'=>null,'signed_by'=>null];
@@ -960,6 +962,7 @@ class DocumentController extends Controller
             'versions',
             'version',
             'relatedLinks',
+            'impactData',
             'versionHistory',
             'revisionCandidate',
             'auditLogs'

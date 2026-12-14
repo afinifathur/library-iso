@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\DocumentExplorerController;
+use App\Http\Controllers\DocumentGraphController;
+use App\Http\Controllers\DocumentRelationProposalController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\DocumentVersionController;
@@ -63,6 +66,15 @@ Route::middleware('auth')->group(function () {
     */
     Route::prefix('documents')->name('documents.')->group(function () {
         Route::get('',                 [DocumentController::class, 'index'])->name('index');
+        Route::get('explorer',         [DocumentExplorerController::class, 'index'])->name('explorer');
+        Route::get('graph',            [DocumentGraphController::class, 'index'])->name('graph');
+        Route::get('graph/data',       [DocumentGraphController::class, 'data'])->name('graph.data');
+        Route::get('graph/node/{document}', [DocumentGraphController::class, 'node'])
+            ->whereNumber('document')->name('graph.node');
+        Route::get('graph/edge/{kind}/{id}', [DocumentGraphController::class, 'edge'])
+            ->whereIn('kind', ['official', 'proposal'])
+            ->whereNumber('id')
+            ->name('graph.edge');
         Route::get('create',           [DocumentController::class, 'create'])->name('create');
         Route::post('',                [DocumentController::class, 'store'])->name('store');
         // uploadPdf is defined (with role middleware) in routes/iso_documents.php only.
@@ -95,6 +107,29 @@ Route::middleware('auth')->group(function () {
         Route::get('versions/{version}/preview', [DocumentController::class, 'previewVersion'])
             ->whereNumber('version')->name('versions.preview');
     });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Relationship Review Workspace (Phase 5D.2)
+    |--------------------------------------------------------------------------
+    */
+    Route::prefix('relations/proposals')->name('relations.proposals.')->group(function () {
+        Route::get('',                   [DocumentRelationProposalController::class, 'index'])->name('index');
+        Route::post('',                  [DocumentRelationProposalController::class, 'store'])->name('store');
+        Route::get('{proposal}',         [DocumentRelationProposalController::class, 'show'])
+            ->whereNumber('proposal')->name('show');
+        Route::post('{proposal}/approve', [DocumentRelationProposalController::class, 'approve'])
+            ->whereNumber('proposal')->name('approve');
+        Route::post('{proposal}/reject',  [DocumentRelationProposalController::class, 'reject'])
+            ->whereNumber('proposal')->name('reject');
+        Route::post('{proposal}/clarify', [DocumentRelationProposalController::class, 'clarify'])
+            ->whereNumber('proposal')->name('clarify');
+        Route::post('{proposal}/respond', [DocumentRelationProposalController::class, 'respond'])
+            ->whereNumber('proposal')->name('respond');
+    });
+
+    Route::post('relations/official/{relation}/archive', [DocumentRelationProposalController::class, 'archiveOfficial'])
+        ->whereNumber('relation')->name('relations.official.archive');
 
     /*
     |--------------------------------------------------------------------------

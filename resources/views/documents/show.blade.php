@@ -720,7 +720,12 @@
         </div>
       </div>
 
-      {{-- Related Documents --}}
+      {{-- Relationship & Impact Panel (Phase 5D.3) --}}
+      @if(isset($impactData))
+        @include('documents.partials.impact_panel', ['impactData' => $impactData, 'document' => $document])
+      @endif
+
+      {{-- Related Documents (Legacy Archive) --}}
       <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
           <span class="material-symbols-outlined" style="font-size:18px;">link</span> Related Documents
