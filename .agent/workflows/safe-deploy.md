@@ -67,19 +67,19 @@ docker exec library-iso-db mysqldump -u root -p[PASSWORD] library-iso > ~/backup
 ### STEP 3: Update & Build (Production)
 ```bash
 # Pull kode terbaru
-sudo git pull origin main
+git pull origin main
 
 # Update container (Penting untuk aset/vendor baru)
-sudo docker compose up -d --build
+docker compose up -d --build
 
 # Jalankan migrasi baru (HANYA migrasi baru!)
-sudo docker compose exec app php artisan migrate
+docker compose exec app php artisan migrate
 
 # Clear & Optimize Cache
-sudo docker compose exec app php artisan optimize:clear
-sudo docker compose exec app php artisan config:cache
-sudo docker compose exec app php artisan route:cache
-sudo docker compose exec app php artisan view:cache
+docker compose exec app php artisan optimize:clear
+docker compose exec app php artisan config:cache
+docker compose exec app php artisan route:cache
+docker compose exec app php artisan view:cache
 ```
 
 ---

@@ -9,6 +9,16 @@
   <link rel="stylesheet" href="{{ asset('css/style.css') }}">
   <link rel="stylesheet" href="{{ asset('vendor/material-symbols/material-symbols.css') }}">
 
+  <script>
+    (function () {
+      try {
+        if (window.innerWidth > 768 && localStorage.getItem('iso_sidebar_collapsed') === '1') {
+          document.documentElement.classList.add('iso-sidebar-collapsed');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <style>
     /* ============================================================
        WAVE 2 — SIDEBAR SHELL
@@ -49,7 +59,7 @@
       z-index: 200;
       overflow-y: auto;
       overflow-x: hidden;
-      transition: transform 0.28s ease;
+      transition: transform 0.28s ease, width 0.22s ease;
     }
 
     /* Sidebar brand */
@@ -57,6 +67,32 @@
       padding: 20px 16px 16px;
       border-bottom: 1px solid #ededf9;
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .iso-sidebar-brand-text {
+      min-width: 0;
+    }
+    .iso-sidebar-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid #e2e4f0;
+      background: #f8f9fc;
+      color: #434655;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+    .iso-sidebar-toggle:hover {
+      background: #e7e7f3;
+      color: #004ac6;
     }
     .iso-sidebar-brand-name {
       font-size: 15px;
@@ -170,6 +206,7 @@
       justify-content: space-between;
       padding: 0 24px;
       z-index: 100;
+      transition: left 0.22s ease;
     }
     .iso-topbar-title {
       font-size: 15px;
@@ -196,11 +233,23 @@
       margin-left: 220px;
       padding-top: 56px;
       min-height: 100vh;
+      min-width: 0;
+      box-sizing: border-box;
+      transition: margin-left 0.22s ease;
     }
     .iso-main {
-      padding: 24px;
-      max-width: 1280px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      padding: 20px 24px;
+      box-sizing: border-box;
+      min-width: 0;
+    }
+    .iso-main > .container {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
 
     /* Override old page-card centering for sidebar layout */
@@ -276,13 +325,48 @@
       min-height: 100vh;
     }
 
+    /* ---- DESKTOP COLLAPSED SIDEBAR ---- */
+    @media (min-width: 769px) {
+      html.iso-sidebar-collapsed .iso-sidebar {
+        width: 64px;
+      }
+      html.iso-sidebar-collapsed .iso-topbar {
+        left: 64px;
+      }
+      html.iso-sidebar-collapsed .iso-shell {
+        margin-left: 64px;
+      }
+      html.iso-sidebar-collapsed .iso-sidebar-brand {
+        padding: 14px 10px;
+        justify-content: center;
+      }
+      html.iso-sidebar-collapsed .iso-sidebar-brand-text,
+      html.iso-sidebar-collapsed .iso-nav-group-label,
+      html.iso-sidebar-collapsed .iso-nav-text,
+      html.iso-sidebar-collapsed .iso-nav-badge {
+        display: none;
+      }
+      html.iso-sidebar-collapsed .iso-nav-link,
+      html.iso-sidebar-collapsed .iso-sidebar-user,
+      html.iso-sidebar-collapsed .iso-logout-btn {
+        justify-content: center !important;
+        padding: 10px 0;
+        gap: 0;
+      }
+      html.iso-sidebar-collapsed .iso-nav-link {
+        border-left-width: 3px;
+      }
+    }
+
     /* ---- RESPONSIVE ---- */
     @media (max-width: 768px) {
       .iso-hamburger { display: flex; align-items: center; }
+      .iso-sidebar-toggle { display: none; }
       .iso-sidebar { transform: translateX(-220px); }
       .iso-sidebar.open { transform: translateX(0); }
       .iso-topbar { left: 0; padding-left: 56px; }
       .iso-shell { margin-left: 0; }
+      .iso-main { padding: 14px 12px; }
     }
 
     /* Scrollbar */
@@ -320,8 +404,18 @@
 
     {{-- Brand --}}
     <div class="iso-sidebar-brand">
-      <p class="iso-sidebar-brand-name">Document Control</p>
-      <p class="iso-sidebar-brand-sub">ISO 9001:2015 Management</p>
+      <div class="iso-sidebar-brand-text">
+        <p class="iso-sidebar-brand-name">Document Control</p>
+        <p class="iso-sidebar-brand-sub">ISO 9001:2015 Management</p>
+      </div>
+      <button type="button"
+              class="iso-sidebar-toggle"
+              id="iso-sidebar-toggle"
+              title="Collapse sidebar"
+              aria-label="Toggle sidebar"
+              aria-expanded="true">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
     </div>
 
     {{-- MAIN group --}}
@@ -331,25 +425,25 @@
       <a href="{{ route('dashboard.index') }}"
          class="iso-nav-link {{ request()->routeIs('dashboard.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">dashboard</span>
-        Dashboard
+        <span class="iso-nav-text">Dashboard</span>
       </a>
 
       <a href="{{ route('documents.index') }}"
          class="iso-nav-link {{ (request()->routeIs('documents.*') && !request()->routeIs('documents.explorer') && !request()->routeIs('documents.graph*')) || request()->routeIs('versions.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">description</span>
-        Documents
+        <span class="iso-nav-text">Documents</span>
       </a>
 
       <a href="{{ route('documents.explorer') }}"
          class="iso-nav-link {{ request()->routeIs('documents.explorer') ? 'active' : '' }}">
         <span class="material-symbols-outlined">inventory_2</span>
-        Document Explorer
+        <span class="iso-nav-text">Document Explorer</span>
       </a>
 
       <a href="{{ route('documents.graph') }}"
          class="iso-nav-link {{ request()->routeIs('documents.graph*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">account_tree</span>
-        Graph View
+        <span class="iso-nav-text">Graph View</span>
       </a>
 
       @auth
@@ -364,10 +458,10 @@
              style="justify-content:space-between;">
             <span style="display:inline-flex;align-items:center;gap:10px;">
               <span class="material-symbols-outlined">hub</span>
-              Relationship Review
+              <span class="iso-nav-text">Relationship Review</span>
             </span>
             @if($scopedRelPending > 0)
-              <span style="background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;">
+              <span class="iso-nav-badge" style="background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;">
                 {{ $scopedRelPending }}
               </span>
             @endif
@@ -380,7 +474,7 @@
           <a href="{{ route('drafts.index') }}"
              class="iso-nav-link {{ request()->routeIs('drafts.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">edit_document</span>
-            Draft Container
+            <span class="iso-nav-text">Draft Container</span>
           </a>
         @endif
       @endauth
@@ -390,7 +484,7 @@
           <a href="{{ route('approval.index') }}"
              class="iso-nav-link {{ request()->routeIs('approval.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">task_alt</span>
-            Approval Queue
+            <span class="iso-nav-text">Approval Queue</span>
           </a>
         @endif
       @endauth
@@ -400,7 +494,7 @@
           <a href="{{ route('reviews.due') }}"
              class="iso-nav-link {{ request()->routeIs('reviews.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">fact_check</span>
-            Review Program
+            <span class="iso-nav-text">Review Program</span>
           </a>
         @endif
       @endauth
@@ -413,13 +507,13 @@
       <a href="{{ route('categories.index') }}"
          class="iso-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">folder_open</span>
-        Categories
+        <span class="iso-nav-text">Categories</span>
       </a>
 
       <a href="{{ route('departments.index') }}"
          class="iso-nav-link {{ request()->routeIs('departments.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">corporate_fare</span>
-        Departments
+        <span class="iso-nav-text">Departments</span>
       </a>
     </div>
 
@@ -432,7 +526,7 @@
           <a href="{{ route('audit.index') }}"
              class="iso-nav-link {{ request()->routeIs('audit.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">manage_search</span>
-            Audit Trail
+            <span class="iso-nav-text">Audit Trail</span>
           </a>
         @endif
 
@@ -440,7 +534,7 @@
           <a href="{{ route('distribution.index') }}"
              class="iso-nav-link {{ request()->routeIs('distribution.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">assignment_ind</span>
-            Distribution Register
+            <span class="iso-nav-text">Distribution Register</span>
           </a>
         @endif
       @endauth
@@ -448,7 +542,7 @@
       <a href="{{ route('recycle.index') }}"
          class="iso-nav-link {{ request()->routeIs('recycle.*') || request()->routeIs('revision.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">delete_sweep</span>
-        Recycle Bin
+        <span class="iso-nav-text">Recycle Bin</span>
       </a>
     </div>
 
@@ -459,7 +553,7 @@
       <a href="{{ route('measurement-assets.index') }}"
          class="iso-nav-link {{ request()->routeIs('measurement-assets.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">monitoring</span>
-        Monitoring & Measuring Resources
+        <span class="iso-nav-text">Monitoring & Measuring Resources</span>
       </a>
     </div>
 
@@ -470,19 +564,19 @@
       <a href="{{ route('quality-objectives.dashboard') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.dashboard') ? 'active' : '' }}">
         <span class="material-symbols-outlined">monitoring</span>
-        QMS Dashboard
+        <span class="iso-nav-text">QMS Dashboard</span>
       </a>
 
       <a href="{{ route('quality-objectives.objectives.index') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.objectives.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">track_changes</span>
-        Quality Objectives
+        <span class="iso-nav-text">Quality Objectives</span>
       </a>
 
       <a href="{{ route('quality-objectives.periods.index') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.periods.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">calendar_today</span>
-        Periode Sasaran
+        <span class="iso-nav-text">Periode Sasaran</span>
       </a>
     </div>
 
@@ -491,13 +585,13 @@
       <div class="iso-sidebar-footer">
         <div class="iso-sidebar-user">
           <span class="material-symbols-outlined">account_circle</span>
-          <span>{{ $username }}</span>
+          <span class="iso-nav-text">{{ $username }}</span>
         </div>
         <form method="POST" action="{{ route('logout') }}">
           @csrf
-          <button type="submit" class="iso-logout-btn">
+          <button type="submit" class="iso-logout-btn" title="Logout">
             <span class="material-symbols-outlined">logout</span>
-            Logout
+            <span class="iso-nav-text">Logout</span>
           </button>
         </form>
       </div>
@@ -563,6 +657,48 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSidebar();
   });
+
+  // Desktop sidebar collapse/expand with localStorage persistence
+  var toggleBtn = document.getElementById('iso-sidebar-toggle');
+  var STORAGE_KEY = 'iso_sidebar_collapsed';
+
+  // Ensure every nav link has a native tooltip for collapsed mode
+  sidebar.querySelectorAll('.iso-nav-link').forEach(function (link) {
+    if (!link.getAttribute('title')) {
+      var labelEl = link.querySelector('.iso-nav-text');
+      if (labelEl) {
+        link.setAttribute('title', labelEl.textContent.trim());
+      }
+    }
+  });
+
+  function syncToggleUI(collapsed) {
+    if (!toggleBtn) return;
+    var icon = toggleBtn.querySelector('.material-symbols-outlined');
+    if (icon) {
+      icon.textContent = collapsed ? 'chevron_right' : 'chevron_left';
+    }
+    toggleBtn.setAttribute('title', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+    toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+  }
+
+  syncToggleUI(document.documentElement.classList.contains('iso-sidebar-collapsed'));
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', function () {
+      var collapsed = document.documentElement.classList.toggle('iso-sidebar-collapsed');
+      try {
+        localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
+      } catch (e) {}
+      syncToggleUI(collapsed);
+      window.dispatchEvent(new CustomEvent('iso-sidebar-toggled', { detail: { collapsed: collapsed } }));
+      window.dispatchEvent(new Event('resize'));
+      setTimeout(function () {
+        window.dispatchEvent(new CustomEvent('iso-sidebar-toggled', { detail: { collapsed: collapsed } }));
+        window.dispatchEvent(new Event('resize'));
+      }, 240);
+    });
+  }
 }());
 </script>
 @endif

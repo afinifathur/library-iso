@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DocumentSemanticRole;
 use App\Models\AuditLog;
 use App\Models\Department;
 use App\Models\Document;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
 class DocumentRelationProposalController extends Controller
@@ -38,6 +40,7 @@ class DocumentRelationProposalController extends Controller
         $filters = $request->only([
             'search',
             'relation_type',
+            'semantic_role',
             'origin',
             'department',
             'status',
@@ -85,6 +88,10 @@ class DocumentRelationProposalController extends Controller
             $query->where('proposed_relation_type', $filters['relation_type']);
         }
 
+        if (!empty($filters['semantic_role']) && DocumentSemanticRole::tryFrom((string) $filters['semantic_role']) !== null) {
+            $query->where('semantic_role', $filters['semantic_role']);
+        }
+
         if (!empty($filters['origin']) && in_array($filters['origin'], DocumentRelationProposal::ORIGINS, true)) {
             $query->where('origin', $filters['origin']);
         }
@@ -120,6 +127,8 @@ class DocumentRelationProposalController extends Controller
                 : $targetDocuments;
         }
 
+        $semanticRoles = DocumentSemanticRole::options();
+
         return view('relations.proposals.index', compact(
             'proposals',
             'summary',
@@ -127,7 +136,8 @@ class DocumentRelationProposalController extends Controller
             'filters',
             'canCreateProposal',
             'sourceDocuments',
-            'targetDocuments'
+            'targetDocuments',
+            'semanticRoles'
         ));
     }
 
@@ -143,7 +153,7 @@ class DocumentRelationProposalController extends Controller
             'targetDocument.department:id,code,name',
             'proposedBy:id,name',
             'reviewedBy:id,name',
-            'approvedRelation:id,proposal_id,relation_type,approved_at,archived_at',
+            'approvedRelation:id,proposal_id,relation_type,semantic_role,approved_at,archived_at',
         ]);
 
         $this->authorize('viewProposal', $proposal);
@@ -181,10 +191,14 @@ class DocumentRelationProposalController extends Controller
             ->values();
 
         return response()->json([
-            'id'                     => $proposal->id,
-            'status'                 => $proposal->status,
-            'origin'                 => $proposal->origin,
-            'proposed_relation_type' => $proposal->proposed_relation_type,
+            'id'                        => $proposal->id,
+            'status'                    => $proposal->status,
+            'origin'                    => $proposal->origin,
+            'proposed_relation_type'    => $proposal->proposed_relation_type,
+            'semantic_role'             => $proposal->semantic_role?->value,
+            'semantic_role_label'       => $proposal->semantic_role?->label(),
+            'semantic_role_description' => $proposal->semantic_role?->description(),
+            'is_hierarchical'           => $proposal->semantic_role?->isHierarchical() ?? false,
             'evidence'               => $proposal->evidence,
             'rationale'              => $proposal->rationale,
             'confidence'             => $proposal->confidence !== null ? (float) $proposal->confidence : null,
@@ -208,9 +222,11 @@ class DocumentRelationProposalController extends Controller
                 'url'        => route('documents.show', $proposal->targetDocument->id),
             ],
             'official_relation' => $proposal->approvedRelation ? [
-                'id'            => $proposal->approvedRelation->id,
-                'relation_type' => $proposal->approvedRelation->relation_type,
-                'archived_at'   => $proposal->approvedRelation->archived_at?->format('d M Y H:i'),
+                'id'                  => $proposal->approvedRelation->id,
+                'relation_type'       => $proposal->approvedRelation->relation_type,
+                'semantic_role'       => $proposal->approvedRelation->semantic_role?->value,
+                'semantic_role_label' => $proposal->approvedRelation->semantic_role?->label(),
+                'archived_at'         => $proposal->approvedRelation->archived_at?->format('d M Y H:i'),
             ] : null,
             'provenance' => $proposal->origin === 'legacy_import' ? [
                 'is_legacy_import' => true,
@@ -243,6 +259,7 @@ class DocumentRelationProposalController extends Controller
             'source_document_id'     => 'required|integer|exists:documents,id',
             'target_document_id'     => 'required|integer|exists:documents,id|different:source_document_id',
             'proposed_relation_type' => 'required|in:references,supersedes,related',
+            'semantic_role'          => ['nullable', 'string', Rule::enum(DocumentSemanticRole::class)],
             'evidence'               => 'nullable|string|max:5000',
             'rationale'              => 'nullable|string|max:5000',
         ]);
@@ -260,7 +277,8 @@ class DocumentRelationProposalController extends Controller
                 relationType: $validated['proposed_relation_type'],
                 evidence: $validated['evidence'] ?? null,
                 rationale: $validated['rationale'] ?? null,
-                ip: $request->ip()
+                ip: $request->ip(),
+                semanticRole: !empty($validated['semantic_role']) ? DocumentSemanticRole::from($validated['semantic_role']) : null
             );
 
             return back()->with('success', "Usulan relasi #{$proposal->id} berhasil dibuat dan menunggu review MR.");
@@ -280,6 +298,7 @@ class DocumentRelationProposalController extends Controller
 
         $validated = $request->validate([
             'final_relation_type' => 'nullable|in:references,supersedes,related',
+            'final_semantic_role' => ['nullable', 'string', Rule::enum(DocumentSemanticRole::class)],
             'review_note'         => 'nullable|string|max:5000',
         ]);
 
@@ -289,7 +308,8 @@ class DocumentRelationProposalController extends Controller
                 proposal: $proposal,
                 finalRelationType: $validated['final_relation_type'] ?? null,
                 reviewNote: $validated['review_note'] ?? null,
-                ip: $request->ip()
+                ip: $request->ip(),
+                finalSemanticRole: !empty($validated['final_semantic_role']) ? DocumentSemanticRole::from($validated['final_semantic_role']) : null
             );
 
             return back()->with('success', "Proposal #{$proposal->id} disetujui (Official Relation #{$official->id}).");

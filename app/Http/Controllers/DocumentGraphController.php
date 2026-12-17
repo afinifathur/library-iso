@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DocumentSemanticRole;
 use App\Models\Category;
 use App\Models\Department;
 use App\Models\Document;
@@ -26,11 +27,13 @@ class DocumentGraphController extends Controller
 
         $departments = Department::orderBy('code')->get(['id', 'code', 'name']);
         $categories = Category::orderBy('code')->get(['id', 'code', 'name']);
+        $semanticRoles = DocumentSemanticRole::options();
 
         return view('documents.graph', compact(
             'departments',
             'categories',
-            'canViewProposals'
+            'canViewProposals',
+            'semanticRoles'
         ));
     }
 
@@ -44,6 +47,8 @@ class DocumentGraphController extends Controller
             'department',
             'category',
             'relation_type',
+            'semantic_role',
+            'hierarchy_only',
             'show_official',
             'show_pending',
             'include_isolated',

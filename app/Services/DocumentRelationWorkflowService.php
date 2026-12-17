@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DocumentSemanticRole;
 use App\Models\AuditLog;
 use App\Models\Document;
 use App\Models\DocumentRelation;
@@ -33,7 +34,8 @@ class DocumentRelationWorkflowService
         string $relationType,
         ?string $evidence = null,
         ?string $rationale = null,
-        ?string $ip = null
+        ?string $ip = null,
+        ?DocumentSemanticRole $semanticRole = null
     ): DocumentRelationProposal {
         if (!$this->policy->createProposal($actor, $sourceDocument)) {
             throw new AuthorizationException('User is not authorized to propose a relation for this document.');
@@ -47,7 +49,9 @@ class DocumentRelationWorkflowService
             throw new InvalidArgumentException("Invalid relation type: {$relationType}");
         }
 
-        return DB::transaction(function () use ($actor, $sourceDocument, $targetDocument, $relationType, $evidence, $rationale, $ip) {
+        $this->validateSemanticRoleCompatibility($relationType, $semanticRole);
+
+        return DB::transaction(function () use ($actor, $sourceDocument, $targetDocument, $relationType, $evidence, $rationale, $ip, $semanticRole) {
             $dedupKey = sprintf('%d:%d:%s', $sourceDocument->id, $targetDocument->id, $relationType);
             $existsActive = DocumentRelationProposal::query()
                 ->where('active_dedup_key', $dedupKey)
@@ -62,6 +66,7 @@ class DocumentRelationWorkflowService
                 'source_document_id'     => $sourceDocument->id,
                 'target_document_id'     => $targetDocument->id,
                 'proposed_relation_type' => $relationType,
+                'semantic_role'          => $semanticRole?->value,
                 'origin'                 => 'manual',
                 'status'                 => 'pending_review',
                 'evidence'               => $evidence,
@@ -82,6 +87,7 @@ class DocumentRelationWorkflowService
                     'new_status'            => 'pending_review',
                     'initial_relation_type' => $relationType,
                     'final_relation_type'   => null,
+                    'semantic_role'         => $semanticRole?->value,
                     'review_note'           => $rationale,
                     'target_document_id'    => $targetDocument->id,
                     'timestamp'             => now()->toIso8601String(),
@@ -106,13 +112,14 @@ class DocumentRelationWorkflowService
         DocumentRelationProposal $proposal,
         ?string $finalRelationType = null,
         ?string $reviewNote = null,
-        ?string $ip = null
+        ?string $ip = null,
+        ?DocumentSemanticRole $finalSemanticRole = null
     ): DocumentRelation {
         if (!$this->policy->approve($actor)) {
             throw new AuthorizationException('Only MR or Director can approve document relations.');
         }
 
-        return DB::transaction(function () use ($actor, $proposal, $finalRelationType, $reviewNote, $ip) {
+        return DB::transaction(function () use ($actor, $proposal, $finalRelationType, $reviewNote, $ip, $finalSemanticRole) {
             /** @var DocumentRelationProposal $locked */
             $locked = DocumentRelationProposal::query()
                 ->whereKey($proposal->id)
@@ -131,13 +138,29 @@ class DocumentRelationWorkflowService
                 throw new InvalidArgumentException("Invalid relation type: {$finalType}");
             }
 
-            $isModified = $finalType !== $initialType;
+            $initialSemanticRole = $locked->semantic_role;
+            $effectiveSemanticRole = $finalSemanticRole ?? ($finalType === 'supersedes' && $finalType !== $initialType ? null : $initialSemanticRole);
+
+            $this->validateSemanticRoleCompatibility($finalType, $effectiveSemanticRole);
+
+            $isTypeModified = $finalType !== $initialType;
+            $isRoleModified = $effectiveSemanticRole?->value !== $initialSemanticRole?->value;
+            $isModified = $isTypeModified || $isRoleModified;
+
             if ($isModified && !$this->policy->modify($actor)) {
                 throw new AuthorizationException('User is not authorized to modify relation type.');
             }
 
-            if ($isModified && trim((string) $reviewNote) === '') {
+            if ($isTypeModified && trim((string) $reviewNote) === '') {
                 throw new InvalidArgumentException('Review note is required when modifying relationship type.');
+            }
+
+            if ($effectiveSemanticRole !== null && $effectiveSemanticRole->isHierarchical()) {
+                $this->assertNoStructuralCycle(
+                    (int) $locked->source_document_id,
+                    (int) $locked->target_document_id,
+                    $effectiveSemanticRole
+                );
             }
 
             // Check existing official relation (including archived) with lock
@@ -157,12 +180,13 @@ class DocumentRelationWorkflowService
                 }
 
                 $existingOfficial->update([
-                    'proposal_id' => $locked->id,
-                    'origin'      => $locked->origin,
-                    'rationale'   => $reviewNote ?: $locked->rationale,
-                    'approved_by' => $actor->id,
-                    'approved_at' => $now,
-                    'archived_at' => null,
+                    'proposal_id'   => $locked->id,
+                    'semantic_role' => $effectiveSemanticRole?->value,
+                    'origin'        => $locked->origin,
+                    'rationale'     => $reviewNote ?: $locked->rationale,
+                    'approved_by'   => $actor->id,
+                    'approved_at'   => $now,
+                    'archived_at'   => null,
                 ]);
                 $official = $existingOfficial->fresh();
                 $reactivated = true;
@@ -172,6 +196,7 @@ class DocumentRelationWorkflowService
                     'document_id'         => $locked->source_document_id,
                     'related_document_id' => $locked->target_document_id,
                     'relation_type'       => $finalType,
+                    'semantic_role'       => $effectiveSemanticRole?->value,
                     'origin'              => $locked->origin,
                     'rationale'           => $reviewNote ?: $locked->rationale,
                     'approved_by'         => $actor->id,
@@ -204,6 +229,8 @@ class DocumentRelationWorkflowService
                     'new_status'            => 'approved',
                     'initial_relation_type' => $initialType,
                     'final_relation_type'   => $finalType,
+                    'initial_semantic_role' => $initialSemanticRole?->value,
+                    'final_semantic_role'   => $effectiveSemanticRole?->value,
                     'review_note'           => $reviewNote,
                     'reactivated'           => $reactivated,
                     'target_document_id'    => $locked->target_document_id,
@@ -214,6 +241,66 @@ class DocumentRelationWorkflowService
 
             return $official;
         });
+    }
+
+    public function validateSemanticRoleCompatibility(string $relationType, ?DocumentSemanticRole $semanticRole): void
+    {
+        if ($semanticRole === null) {
+            return;
+        }
+
+        if ($relationType === 'supersedes' || $semanticRole->compatibleRelationType() !== $relationType) {
+            throw new InvalidArgumentException(
+                "Semantic role {$semanticRole->value} is not compatible with relation type {$relationType}."
+            );
+        }
+    }
+
+    protected function assertNoStructuralCycle(
+        int $sourceDocumentId,
+        int $targetDocumentId,
+        DocumentSemanticRole $semanticRole
+    ): void {
+        if (! $semanticRole->isHierarchical()) {
+            return;
+        }
+
+        if ($sourceDocumentId === $targetDocumentId) {
+            throw new InvalidArgumentException('Self-reference structural relationship is not allowed.');
+        }
+
+        $structuralEdges = DocumentRelation::query()
+            ->whereNull('archived_at')
+            ->whereIn('semantic_role', DocumentSemanticRole::structuralValues())
+            ->lockForUpdate()
+            ->get(['document_id', 'related_document_id']);
+
+        $adjacency = [];
+        foreach ($structuralEdges as $edge) {
+            $adjacency[(int) $edge->document_id][] = (int) $edge->related_document_id;
+        }
+
+        $visited = [];
+        $queue = [$targetDocumentId];
+
+        while (! empty($queue)) {
+            $current = array_shift($queue);
+            if ($current === $sourceDocumentId) {
+                throw new DomainException(
+                    'Approving this structural relationship would create a cycle in the document hierarchy.'
+                );
+            }
+            if (isset($visited[$current])) {
+                continue;
+            }
+            $visited[$current] = true;
+
+            foreach ($adjacency[$current] ?? [] as $next) {
+                if (! isset($visited[$next])) {
+                    $queue[] = $next;
+                }
+            }
+        }
     }
 
     /**

@@ -49,7 +49,7 @@
   }
 </style>
 
-<div style="max-width:1280px;margin:28px auto;padding:0 16px;box-sizing:border-box;">
+<div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);">
 
     {{-- Header --}}
@@ -106,6 +106,16 @@
             <option value="">-- Semua Tipe --</option>
             @foreach(['references', 'supersedes', 'related'] as $rt)
               <option value="{{ $rt }}" {{ ($filters['relation_type'] ?? '') === $rt ? 'selected' : '' }}>{{ ucfirst($rt) }}</option>
+            @endforeach
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Semantic Role</label>
+          <select name="semantic_role" class="rw-select">
+            <option value="">-- Semua Semantic Role --</option>
+            @foreach($semanticRoles as $sr)
+              <option value="{{ $sr['value'] }}" {{ ($filters['semantic_role'] ?? '') === $sr['value'] ? 'selected' : '' }}>{{ $sr['label'] }}</option>
             @endforeach
           </select>
         </div>
@@ -203,6 +213,11 @@
               </td>
               <td style="padding:10px 12px;">
                 <span class="badge-pill" style="background:#eef2ff;color:#3730a3;">{{ $p->proposed_relation_type }}</span>
+                @if($p->semantic_role)
+                  <div style="margin-top:4px;">
+                    <span class="badge-pill" style="background:#f0fdfa;color:#0f766e;">{{ $p->semantic_role->label() }}</span>
+                  </div>
+                @endif
               </td>
               <td style="padding:10px 12px;font-size:0.82rem;color:#475569;">{{ $p->origin }}</td>
               <td style="padding:10px 12px;font-size:0.84rem;font-weight:600;color:#334155;">
@@ -292,6 +307,15 @@
         <option value="references">references</option>
         <option value="related">related</option>
         <option value="supersedes">supersedes</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block;font-size:0.78rem;font-weight:600;color:#475569;margin-bottom:4px;">Semantic Role (Opsional)</label>
+      <select name="semantic_role" class="rw-select">
+        <option value="">-- Tidak Ditentukan --</option>
+        @foreach($semanticRoles as $sr)
+          <option value="{{ $sr['value'] }}">{{ $sr['label'] }} ({{ $sr['compatible_relation_type'] }})</option>
+        @endforeach
       </select>
     </div>
     <div>
@@ -402,6 +426,13 @@ function renderDrawer(d) {
             <option value="supersedes" ${d.proposed_relation_type === 'supersedes' ? 'selected' : ''}>supersedes</option>
             <option value="related" ${d.proposed_relation_type === 'related' ? 'selected' : ''}>related</option>
           </select>
+          <label style="display:block;font-size:0.76rem;font-weight:600;color:#475569;margin-bottom:4px;">Final Semantic Role (Opsional)</label>
+          <select id="finalSemanticRoleSelect" name="final_semantic_role" class="rw-select" style="margin-bottom:8px;">
+            <option value="">-- Tidak Ditentukan --</option>
+            @foreach($semanticRoles as $sr)
+              <option value="{{ $sr['value'] }}" ${d.semantic_role === '{{ $sr['value'] }}' ? 'selected' : ''}>{{ $sr['label'] }} ({{ $sr['compatible_relation_type'] }})</option>
+            @endforeach
+          </select>
           <label style="display:block;font-size:0.76rem;font-weight:600;color:#475569;margin-bottom:4px;">Review Note (wajib jika tipe diubah)</label>
           <textarea id="approveNote" name="review_note" rows="2" class="rw-textarea" placeholder="Catatan persetujuan / alasan perubahan tipe..."></textarea>
           <button type="button" onclick="submitApprove('${escapeHtml(d.proposed_relation_type)}')" style="margin-top:8px;width:100%;padding:9px 14px;background:#15803d;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;">
@@ -476,6 +507,11 @@ function renderDrawer(d) {
         <div style="font-size:0.82rem;color:#334155;margin:2px 0 6px;">${escapeHtml(d.target.title)}</div>
         <div style="font-size:0.76rem;color:#64748b;">Dept: ${escapeHtml(d.target.department)} &bull; <a href="${d.target.url}" target="_blank" style="color:#2563eb;font-weight:600;">Detail ↗</a></div>
       </div>
+    </div>
+
+    <div style="margin-bottom:12px;font-size:0.82rem;color:#475569;">
+      <strong>Semantic Role:</strong> ${d.semantic_role_label ? `<span style="color:#0f766e;font-weight:600;">${escapeHtml(d.semantic_role_label)}</span>` : 'Unassigned'}
+      ${d.semantic_role_description ? `<div style="font-size:0.78rem;color:#64748b;margin-top:2px;">${escapeHtml(d.semantic_role_description)}</div>` : ''}
     </div>
 
     <div style="margin-bottom:12px;font-size:0.82rem;color:#475569;">

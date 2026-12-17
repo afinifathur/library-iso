@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentSemanticRole;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,6 +18,7 @@ class DocumentRelation extends Model
         'document_id',
         'related_document_id',
         'relation_type',
+        'semantic_role',
         'origin',
         'comment',
         'rationale',
@@ -26,10 +28,11 @@ class DocumentRelation extends Model
     ];
 
     protected $casts = [
-        'approved_at' => 'datetime',
-        'archived_at' => 'datetime',
-        'created_at'  => 'datetime',
-        'updated_at'  => 'datetime',
+        'semantic_role' => DocumentSemanticRole::class,
+        'approved_at'   => 'datetime',
+        'archived_at'   => 'datetime',
+        'created_at'    => 'datetime',
+        'updated_at'    => 'datetime',
     ];
 
     protected static function booted(): void
@@ -46,6 +49,15 @@ class DocumentRelation extends Model
             $relation->relation_type = $relation->relation_type ?: 'related';
             if (!in_array($relation->relation_type, self::RELATION_TYPES, true)) {
                 throw new InvalidArgumentException("Invalid relation_type: {$relation->relation_type}");
+            }
+
+            if ($relation->semantic_role !== null) {
+                if ($relation->relation_type === 'supersedes'
+                    || $relation->semantic_role->compatibleRelationType() !== $relation->relation_type) {
+                    throw new InvalidArgumentException(
+                        "Semantic role {$relation->semantic_role->value} is not compatible with relation type {$relation->relation_type}."
+                    );
+                }
             }
 
             $relation->origin = $relation->origin ?: 'manual';

@@ -3,7 +3,7 @@
 @section('title', 'Review Program — ISO Library')
 
 @section('content')
-<div style="max-width:1200px; margin: 18px auto;">
+<div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
     <div>
       <h2 style="margin:0;">Review Program</h2>

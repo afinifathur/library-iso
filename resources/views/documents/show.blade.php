@@ -173,7 +173,7 @@
     }
 @endphp
 
-<div class="app-container" style="max-width:1280px; margin:20px auto; padding:0 16px; font-family:'Inter', sans-serif;">
+<div class="app-container" style="width:100%; max-width:none; margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif;">
   
   {{-- Obsolete version banner --}}
   @if($document->current_version_id && $currentVersion && $currentVersion->id != $document->current_version_id && $currentVersion->status === 'approved')

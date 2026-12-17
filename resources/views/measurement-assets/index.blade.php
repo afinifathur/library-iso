@@ -201,7 +201,7 @@
   .kpi-label { font-size: 0.82rem; font-weight: 600; color: #64748b; margin: 0; text-transform: uppercase; letter-spacing: 0.02em; }
 </style>
 
-<div style="max-width:1200px;margin:28px auto;padding:0 16px;box-sizing:border-box;">
+<div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
 
   {{-- Header Area --}}
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">

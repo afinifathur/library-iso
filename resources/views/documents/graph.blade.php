@@ -4,9 +4,9 @@
 
 @section('content')
 <style>
-  .gv-wrap { max-width: 1400px; margin: 20px auto; padding: 0 16px; box-sizing: border-box; transition: max-width 0.15s ease; }
-  .gv-wrap.gv-expanded { max-width: 100%; margin: 10px auto; padding: 0 12px; }
-  .gv-card { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(20,40,80,0.04); }
+  .gv-wrap { width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; }
+  .gv-wrap.gv-expanded { max-width: none; margin: 0; padding: 0; }
+  .gv-card { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(20,40,80,0.04); min-width: 0; }
   .gv-input, .gv-select {
     width: 100%; height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px;
     font-size: 0.85rem; background: #fff; color: #0f172a; box-sizing: border-box; outline: none;
@@ -22,9 +22,9 @@
   .gv-btn.gv-active { background: #eff6ff; border-color: #1d4ed8; color: #1d4ed8; }
 
   /* Stage wraps canvas + floating/side inspector so native Fullscreen API includes both */
-  .gv-stage { position: relative; display: grid; grid-template-columns: 1fr 350px; gap: 16px; align-items: stretch; }
-  .gv-stage.gv-inspector-hidden { grid-template-columns: 1fr; }
-  .gv-canvas-box { position: relative; height: 640px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; overflow: hidden; }
+  .gv-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px; align-items: stretch; min-width: 0; }
+  .gv-stage.gv-inspector-hidden { grid-template-columns: minmax(0, 1fr); }
+  .gv-canvas-box { position: relative; height: 640px; min-width: 0; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; overflow: hidden; }
   .gv-wrap.gv-expanded .gv-canvas-box { height: calc(100vh - 210px); min-height: 540px; }
   #cyGraph { width: 100%; height: 100%; }
 
@@ -171,6 +171,15 @@
           </select>
         </div>
         <div>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Semantic Role</label>
+          <select id="gvSemanticRole" class="gv-select" onchange="loadGraph()">
+            <option value="">-- Semua Semantic Role --</option>
+            @foreach($semanticRoles as $sr)
+              <option value="{{ $sr['value'] }}">{{ $sr['label'] }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div>
           <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Layout</label>
           <select id="gvLayout" class="gv-select" onchange="runSelectedLayout()">
             <option value="cose" selected>Force-Directed (COSE)</option>
@@ -217,6 +226,9 @@
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
             <input type="checkbox" id="gvIsolated" checked onchange="loadGraph()"> Include Isolated Nodes
           </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f766e;">
+            <input type="checkbox" id="gvHierarchyOnly" onchange="loadGraph()"> Hierarchy Only
+          </label>
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
             <input type="checkbox" id="gvLabels" checked onchange="toggleNodeLabels()"> Show Node Labels
           </label>
@@ -247,11 +259,15 @@
       <span><span class="gv-legend-dot" style="background:#0891b2;"></span>UT</span>
       <span><span class="gv-legend-dot" style="background:#475569;"></span>FR/DP/DE</span>
       <span><span class="gv-legend-dot" style="background:#cbd5e1;border:1px solid #64748b;"></span>Isolated</span>
-      <span style="margin-left:8px;"><strong>━━▶</strong> Official (solid)</span>
+      <span style="margin-left:8px;color:#0f766e;"><strong>━━▶</strong> Hierarchy</span>
+      <span style="color:#1d4ed8;"><strong>━━▶</strong> Usage / Reference</span>
+      <span style="color:#0284c7;"><strong>━━▶</strong> Responsibility / Support</span>
+      <span style="color:#9333ea;"><strong>━━▶</strong> External / Standard</span>
+      <span style="color:#64748b;"><strong>- - ▶</strong> Horizontal</span>
       <span style="color:#059669;"><strong>●</strong> Incoming Highlight</span>
       <span style="color:#2563eb;"><strong>●</strong> Outgoing Highlight</span>
       @if($canViewProposals)
-        <span style="color:#b45309;"><strong>- - ▶</strong> Pending Proposal (dashed)</span>
+        <span style="color:#d97706;"><strong>- - ▶</strong> Pending Proposal</span>
       @endif
     </div>
 
@@ -547,6 +563,8 @@ function resetAllFilters() {
   document.getElementById('gvDept').value = '';
   document.getElementById('gvCat').value = '';
   document.getElementById('gvRelType').value = '';
+  document.getElementById('gvSemanticRole').value = '';
+  document.getElementById('gvHierarchyOnly').checked = false;
   document.getElementById('gvOfficial').checked = true;
   if (canViewProposals) document.getElementById('gvPending').checked = false;
   document.getElementById('gvIsolated').checked = true;
@@ -571,11 +589,15 @@ async function loadGraph() {
   const dept = document.getElementById('gvDept').value;
   const cat = document.getElementById('gvCat').value;
   const relType = document.getElementById('gvRelType').value;
+  const semanticRole = document.getElementById('gvSemanticRole').value;
+  const hierarchyOnly = document.getElementById('gvHierarchyOnly').checked;
 
   if (search) params.set('search', search);
   if (dept) params.set('department', dept);
   if (cat) params.set('category', cat);
   if (relType) params.set('relation_type', relType);
+  if (semanticRole) params.set('semantic_role', semanticRole);
+  if (hierarchyOnly) params.set('hierarchy_only', '1');
   params.set('show_official', document.getElementById('gvOfficial').checked ? '1' : '0');
   if (canViewProposals) {
     params.set('show_pending', document.getElementById('gvPending').checked ? '1' : '0');
@@ -622,7 +644,7 @@ function renderGraph(payload) {
   });
 
   (payload.edges || []).forEach(e => {
-    elements.push({ data: { ...e } });
+    elements.push({ data: { ...e, display_label: e.semantic_role_label || e.relation_type } });
   });
 
   const showLabels = document.getElementById('gvLabels').checked;
@@ -656,7 +678,7 @@ function renderGraph(payload) {
           'target-arrow-shape': 'triangle',
           'line-color': '#1d4ed8',
           'target-arrow-color': '#1d4ed8',
-          'label': 'data(relation_type)',
+          'label': 'data(display_label)',
           'font-size': '8px',
           'color': '#334155',
           'text-background-color': '#fff',
@@ -672,6 +694,44 @@ function renderGraph(payload) {
         style: { 'line-color': '#475569', 'target-arrow-color': '#475569' }
       },
       {
+        selector: 'edge[edge_kind = "official"][?is_hierarchical]',
+        style: {
+          'width': 3,
+          'line-style': 'solid',
+          'line-color': '#0f766e',
+          'target-arrow-color': '#0f766e',
+          'font-weight': 700,
+          'color': '#0f766e',
+        }
+      },
+      {
+        selector: 'edge[edge_kind = "official"][semantic_role = "assigns_responsibility"], edge[edge_kind = "official"][semantic_role = "supports_process"]',
+        style: {
+          'width': 2,
+          'line-style': 'solid',
+          'line-color': '#0284c7',
+          'target-arrow-color': '#0284c7',
+        }
+      },
+      {
+        selector: 'edge[edge_kind = "official"][semantic_role = "references_standard"], edge[edge_kind = "official"][semantic_role = "uses_external_document"]',
+        style: {
+          'width': 2,
+          'line-style': 'solid',
+          'line-color': '#9333ea',
+          'target-arrow-color': '#9333ea',
+        }
+      },
+      {
+        selector: 'edge[edge_kind = "official"][semantic_role = "related_document"]',
+        style: {
+          'width': 1.6,
+          'line-style': 'dashed',
+          'line-color': '#64748b',
+          'target-arrow-color': '#64748b',
+        }
+      },
+      {
         selector: 'edge[edge_kind = "proposal"]',
         style: {
           'width': 1.8,
@@ -680,7 +740,7 @@ function renderGraph(payload) {
           'target-arrow-shape': 'triangle',
           'line-color': '#d97706',
           'target-arrow-color': '#d97706',
-          'label': 'data(relation_type)',
+          'label': 'data(display_label)',
           'font-size': '8px',
           'color': '#92400e',
         }
@@ -841,6 +901,8 @@ async function loadEdgeInspector(kind, id) {
       </div>
       <div style="font-size:0.8rem;line-height:1.6;">
         <div><strong>Type:</strong> ${escapeHtml(isOff ? e.relation_type : e.proposed_relation_type)}</div>
+        <div><strong>Semantic Role:</strong> ${e.semantic_role_label ? `<span style="font-weight:600;color:#0f766e;">${escapeHtml(e.semantic_role_label)}</span>` : '<span style="color:#64748b;">Unassigned</span>'}</div>
+        ${e.semantic_role_description ? `<div style="font-size:0.75rem;color:#475569;margin:2px 0 4px 0;">${escapeHtml(e.semantic_role_description)}</div>` : ''}
         <div><strong>Origin:</strong> ${escapeHtml(e.origin)}</div>
         <div><strong>Status:</strong> ${escapeHtml(e.status)}</div>
         ${isOff ? `
@@ -869,6 +931,7 @@ document.addEventListener('DOMContentLoaded', () => {
     canvasObserver = new ResizeObserver(() => resizeCytoscapeOnly());
     canvasObserver.observe(document.getElementById('cyGraph'));
   }
+  window.addEventListener('iso-sidebar-toggled', () => resizeCytoscapeOnly());
   syncStageClasses();
   loadGraph();
 });

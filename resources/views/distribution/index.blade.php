@@ -154,7 +154,7 @@
   }
 </style>
 
-<div style="max-width:1200px;margin:28px auto;padding:0 16px;box-sizing:border-box;">
+<div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   
   {{-- Header section --}}
   <div style="margin-bottom: 24px;">

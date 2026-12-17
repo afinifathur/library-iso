@@ -3,7 +3,7 @@
 @section('title', 'Daftar Departemen')
 
 @section('content')
-<div style="max-width:1200px;margin:28px auto;padding:0 16px;box-sizing:border-box;">
+<div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);">
 
     <h2 style="margin:0 0 18px;font-size:1.35rem;font-weight:600;">

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DocumentSemanticRole;
 use App\Models\Document;
 use App\Models\DocumentRelation;
 use App\Models\DocumentRelationProposal;
@@ -40,6 +41,12 @@ class DocumentGraphService
             ? (string) $filters['relation_type']
             : null;
 
+        $semanticRoleFilter = !empty($filters['semantic_role'])
+            ? DocumentSemanticRole::tryFrom((string) $filters['semantic_role'])
+            : null;
+
+        $hierarchyOnly = filter_var($filters['hierarchy_only'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
         $depth = (int) ($filters['depth'] ?? 1);
         $depth = $depth === 2 ? 2 : 1;
 
@@ -67,7 +74,9 @@ class DocumentGraphService
             $officialRows = DocumentRelation::query()
                 ->active()
                 ->when($relationTypeFilter, fn ($q) => $q->where('relation_type', $relationTypeFilter))
-                ->get(['id', 'document_id', 'related_document_id', 'relation_type', 'origin']);
+                ->when($semanticRoleFilter, fn ($q) => $q->where('semantic_role', $semanticRoleFilter->value))
+                ->when($hierarchyOnly, fn ($q) => $q->whereIn('semantic_role', DocumentSemanticRole::structuralValues()))
+                ->get(['id', 'document_id', 'related_document_id', 'relation_type', 'semantic_role', 'origin']);
 
             foreach ($officialRows as $rel) {
                 $src = (int) $rel->document_id;
@@ -80,16 +89,19 @@ class DocumentGraphService
                 $officialDegree[$tgt] = ($officialDegree[$tgt] ?? 0) + 1;
 
                 $officialEdges->push([
-                    'id'            => "official_{$rel->id}",
-                    'edge_kind'     => 'official',
-                    'record_id'     => (int) $rel->id,
-                    'source'        => "doc_{$src}",
-                    'target'        => "doc_{$tgt}",
-                    'source_doc_id' => $src,
-                    'target_doc_id' => $tgt,
-                    'relation_type' => $rel->relation_type,
-                    'status'        => 'approved',
-                    'origin'        => $rel->origin ?? 'manual',
+                    'id'                  => "official_{$rel->id}",
+                    'edge_kind'           => 'official',
+                    'record_id'           => (int) $rel->id,
+                    'source'              => "doc_{$src}",
+                    'target'              => "doc_{$tgt}",
+                    'source_doc_id'       => $src,
+                    'target_doc_id'       => $tgt,
+                    'relation_type'       => $rel->relation_type,
+                    'semantic_role'       => $rel->semantic_role?->value,
+                    'semantic_role_label' => $rel->semantic_role?->label(),
+                    'is_hierarchical'     => $rel->semantic_role?->isHierarchical() ?? false,
+                    'status'              => 'approved',
+                    'origin'              => $rel->origin ?? 'manual',
                 ]);
             }
         }
@@ -102,7 +114,9 @@ class DocumentGraphService
                 ->visibleTo($user)
                 ->active()
                 ->when($relationTypeFilter, fn ($q) => $q->where('proposed_relation_type', $relationTypeFilter))
-                ->get(['id', 'source_document_id', 'target_document_id', 'proposed_relation_type', 'status', 'origin', 'confidence']);
+                ->when($semanticRoleFilter, fn ($q) => $q->where('semantic_role', $semanticRoleFilter->value))
+                ->when($hierarchyOnly, fn ($q) => $q->whereIn('semantic_role', DocumentSemanticRole::structuralValues()))
+                ->get(['id', 'source_document_id', 'target_document_id', 'proposed_relation_type', 'semantic_role', 'status', 'origin', 'confidence']);
 
             foreach ($proposalRows as $prop) {
                 $src = (int) $prop->source_document_id;
@@ -115,17 +129,20 @@ class DocumentGraphService
                 $pendingDegree[$tgt] = ($pendingDegree[$tgt] ?? 0) + 1;
 
                 $pendingEdges->push([
-                    'id'            => "proposal_{$prop->id}",
-                    'edge_kind'     => 'proposal',
-                    'record_id'     => (int) $prop->id,
-                    'source'        => "doc_{$src}",
-                    'target'        => "doc_{$tgt}",
-                    'source_doc_id' => $src,
-                    'target_doc_id' => $tgt,
-                    'relation_type' => $prop->proposed_relation_type,
-                    'status'        => $prop->status,
-                    'origin'        => $prop->origin,
-                    'confidence'    => $prop->confidence !== null ? (float) $prop->confidence : null,
+                    'id'                  => "proposal_{$prop->id}",
+                    'edge_kind'           => 'proposal',
+                    'record_id'           => (int) $prop->id,
+                    'source'              => "doc_{$src}",
+                    'target'              => "doc_{$tgt}",
+                    'source_doc_id'       => $src,
+                    'target_doc_id'       => $tgt,
+                    'relation_type'       => $prop->proposed_relation_type,
+                    'semantic_role'       => $prop->semantic_role?->value,
+                    'semantic_role_label' => $prop->semantic_role?->label(),
+                    'is_hierarchical'     => $prop->semantic_role?->isHierarchical() ?? false,
+                    'status'              => $prop->status,
+                    'origin'              => $prop->origin,
+                    'confidence'          => $prop->confidence !== null ? (float) $prop->confidence : null,
                 ]);
             }
         }
@@ -320,10 +337,14 @@ class DocumentGraphService
             }
 
             return [
-                'edge_kind'     => 'official',
-                'record_id'     => (int) $rel->id,
-                'relation_type' => $rel->relation_type,
-                'origin'        => $rel->origin ?? 'manual',
+                'edge_kind'                 => 'official',
+                'record_id'                 => (int) $rel->id,
+                'relation_type'             => $rel->relation_type,
+                'semantic_role'             => $rel->semantic_role?->value,
+                'semantic_role_label'       => $rel->semantic_role?->label(),
+                'semantic_role_description' => $rel->semantic_role?->description(),
+                'is_hierarchical'           => $rel->semantic_role?->isHierarchical() ?? false,
+                'origin'                    => $rel->origin ?? 'manual',
                 'status'        => $rel->archived_at ? 'archived' : 'active',
                 'rationale'     => $rel->rationale ?: $rel->comment,
                 'approved_by'   => $rel->approvedBy?->name,
@@ -365,10 +386,14 @@ class DocumentGraphService
         }
 
         return [
-            'edge_kind'              => 'proposal',
-            'record_id'              => (int) $proposal->id,
-            'proposed_relation_type' => $proposal->proposed_relation_type,
-            'origin'                 => $proposal->origin,
+            'edge_kind'                 => 'proposal',
+            'record_id'                 => (int) $proposal->id,
+            'proposed_relation_type'    => $proposal->proposed_relation_type,
+            'semantic_role'             => $proposal->semantic_role?->value,
+            'semantic_role_label'       => $proposal->semantic_role?->label(),
+            'semantic_role_description' => $proposal->semantic_role?->description(),
+            'is_hierarchical'           => $proposal->semantic_role?->isHierarchical() ?? false,
+            'origin'                    => $proposal->origin,
             'status'                 => $proposal->status,
             'evidence'               => $proposal->evidence,
             'rationale'              => $proposal->rationale,

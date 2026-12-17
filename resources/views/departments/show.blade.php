@@ -3,7 +3,7 @@
 @section('title', $department->name ?? 'Department')
 
 @section('content')
-<div class="container" style="max-width:1200px;margin:28px auto;padding:0 16px;box-sizing:border-box;">
+<div class="container" style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="background:#fff;border-radius:12px;padding:18px;box-shadow:0 8px 20px rgba(20,40,80,0.04);">
 
     {{-- Header --}}

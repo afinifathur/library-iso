@@ -316,7 +316,7 @@
   --muted: #6b7280;
   --panel-border: #eef3f8;
 }
-.dashboard-container { max-width: 1200px; margin: 18px auto; padding: 6px; }
+.dashboard-container { width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; }
 .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .dashboard-header h1 { margin: 0; font-size: 20px; }
 

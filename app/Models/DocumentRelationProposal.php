@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DocumentSemanticRole;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,6 +20,7 @@ class DocumentRelationProposal extends Model
         'source_document_id',
         'target_document_id',
         'proposed_relation_type',
+        'semantic_role',
         'origin',
         'status',
         'evidence',
@@ -31,10 +33,11 @@ class DocumentRelationProposal extends Model
     ];
 
     protected $casts = [
-        'confidence'  => 'decimal:2',
-        'reviewed_at' => 'datetime',
-        'created_at'  => 'datetime',
-        'updated_at'  => 'datetime',
+        'semantic_role' => DocumentSemanticRole::class,
+        'confidence'    => 'decimal:2',
+        'reviewed_at'   => 'datetime',
+        'created_at'    => 'datetime',
+        'updated_at'    => 'datetime',
     ];
 
     protected static function booted(): void
@@ -50,6 +53,15 @@ class DocumentRelationProposal extends Model
 
             if (!in_array($proposal->proposed_relation_type, self::RELATION_TYPES, true)) {
                 throw new InvalidArgumentException("Invalid proposed_relation_type: {$proposal->proposed_relation_type}");
+            }
+
+            if ($proposal->semantic_role !== null) {
+                if ($proposal->proposed_relation_type === 'supersedes'
+                    || $proposal->semantic_role->compatibleRelationType() !== $proposal->proposed_relation_type) {
+                    throw new InvalidArgumentException(
+                        "Semantic role {$proposal->semantic_role->value} is not compatible with relation type {$proposal->proposed_relation_type}."
+                    );
+                }
             }
 
             $proposal->origin = $proposal->origin ?: 'manual';

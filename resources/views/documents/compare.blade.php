@@ -11,7 +11,8 @@
         background-color: #FAFAFA;
         color: #111827;
         padding: 24px;
-        max-width: 1240px;
+        width: 100%;
+        max-width: none;
         margin: 0 auto;
         line-height: 1.6;
         font-size: 15px;
