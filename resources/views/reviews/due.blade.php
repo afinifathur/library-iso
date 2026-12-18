@@ -1,13 +1,13 @@
 @extends('layouts.iso')
 
-@section('title', 'Review Program — ISO Library')
+@section('title', \App\Support\UiLocale::t('admin.reviews_due_title', 'Review Program — ISO Library'))
 
 @section('content')
 <div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
     <div>
-      <h2 style="margin:0;">Review Program</h2>
-      <p style="margin:4px 0 0 0; color:#6b7280; font-size:.95rem;">Daftar dokumen yang melewati batas waktu tinjauan berkala (ISO 9001:2015 Clause 7.5.3.2).</p>
+      <h2 style="margin:0;">{{ \App\Support\UiLocale::t('nav.review_program', 'Review Program') }}</h2>
+      <p style="margin:4px 0 0 0; color:#6b7280; font-size:.95rem;">{{ \App\Support\UiLocale::t('reviews.subtitle', 'Daftar dokumen yang melewati batas waktu tinjauan berkala (ISO 9001:2015 Clause 7.5.3.2).') }}</p>
     </div>
   </div>
 
@@ -27,18 +27,19 @@
     @if($documents->isEmpty())
       <div style="text-align:center; padding:40px 20px; color:#6b7280;">
         <span class="material-symbols-outlined" style="font-size:3rem; display:block; margin-bottom:10px; color:#16a34a;">task_alt</span>
-        Tidak ada dokumen yang jatuh tempo untuk ditinjau saat ini.
+        {{ \App\Support\UiLocale::t('reviews.empty', 'Tidak ada dokumen yang jatuh tempo untuk ditinjau saat ini.') }}
       </div>
     @else
+      <div style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
       <table class="table">
         <thead>
           <tr>
-            <th>Kode Dokumen</th>
-            <th>Judul</th>
-            <th>Departemen</th>
-            <th>Versi Aktif</th>
-            <th>Next Review</th>
-            <th style="text-align:right;">Tindakan</th>
+            <th>{{ \App\Support\UiLocale::t('labels.doc_code', 'Kode Dokumen') }}</th>
+            <th>{{ \App\Support\UiLocale::t('labels.doc_title', 'Judul') }}</th>
+            <th>{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</th>
+            <th>{{ \App\Support\UiLocale::t('labels.active_version', 'Versi Aktif') }}</th>
+            <th>{{ \App\Support\UiLocale::t('labels.next_review', 'Next Review') }}</th>
+            <th style="text-align:right;">{{ \App\Support\UiLocale::t('labels.action', 'Tindakan') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -55,7 +56,7 @@
                 </span>
               </td>
               <td style="color:#ef4444; font-weight:600;">
-                {{ $doc->next_review_date ? $doc->next_review_date->format('Y-m-d') : 'Belum Dijadwalkan' }}
+                {{ $doc->next_review_date ? $doc->next_review_date->format('Y-m-d') : \App\Support\UiLocale::t('reviews.not_scheduled', 'Belum Dijadwalkan') }}
               </td>
               <td>
                 <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -63,14 +64,14 @@
                   <button type="button" 
                           class="btn btn-success" 
                           onclick="openReviewModal({{ $doc->id }}, '{{ e($doc->doc_code) }}', 'still-relevant')">
-                    Still Relevant
+                    {{ \App\Support\UiLocale::t('reviews.still_relevant', 'Still Relevant') }}
                   </button>
 
                   <!-- Needs Revision Button -->
                   <button type="button" 
                           class="btn btn-danger" 
                           onclick="openReviewModal({{ $doc->id }}, '{{ e($doc->doc_code) }}', 'needs-revision')">
-                    Needs Revision
+                    {{ \App\Support\UiLocale::t('reviews.needs_revision', 'Needs Revision') }}
                   </button>
                 </div>
               </td>
@@ -78,6 +79,7 @@
           @endforeach
         </tbody>
       </table>
+      </div>
 
       @if(method_exists($documents, 'links'))
         <div style="margin-top:20px;">
@@ -90,7 +92,7 @@
 
 <!-- Review Confirmation Modal -->
 <div id="reviewModal" style="display:none; position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); width:520px; max-width:95%; z-index:9999; background:#fff; padding:24px; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.2); border:1px solid #e2e8f0;">
-  <h3 id="modalTitle" style="margin-top:0; margin-bottom:8px; color:#111827;">Tinjau Dokumen</h3>
+  <h3 id="modalTitle" style="margin-top:0; margin-bottom:8px; color:#111827;">{{ \App\Support\UiLocale::t('reviews.modal_title', 'Tinjau Dokumen') }}</h3>
   <p id="modalSubtitle" style="margin-top:0; margin-bottom:16px; color:#6b7280; font-size:.9rem;"></p>
 
   <form id="modalForm" method="POST" action="">

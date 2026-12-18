@@ -1,6 +1,6 @@
 @extends('layouts.iso')
 
-@section('title', 'Distribution Register')
+@section('title', \App\Support\UiLocale::t('admin.distribution_title', 'Distribution Register'))
 
 @section('content')
 <style>
@@ -160,10 +160,10 @@
   <div style="margin-bottom: 24px;">
     <h1 style="margin:0 0 4px 0; font-size:1.6rem; font-weight:700; color:#0f172a; display:flex; align-items:center; gap:8px;">
       <span class="material-symbols-outlined" style="font-size:32px; color:#1d4ed8;">assignment_ind</span>
-      Distribution Register
+      {{ \App\Support\UiLocale::t('admin.distribution_title', 'Distribution Register') }}
     </h1>
     <p style="margin:0; font-size:0.9rem; color:#64748b;">
-      Riwayat distribusi dokumen digital dan aktivitas akses pengguna.
+      {{ \App\Support\UiLocale::t('distribution.subtitle', 'Riwayat distribusi dokumen digital dan aktivitas akses pengguna.') }}
     </p>
   </div>
 
@@ -175,7 +175,7 @@
         
         {{-- Trace ID --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Trace ID</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.trace_id', 'Trace ID') }}</label>
           <input
             type="text"
             name="trace_id"
@@ -187,7 +187,7 @@
 
         {{-- Start Date --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Tanggal Awal</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.start_date', 'Tanggal Awal') }}</label>
           <input
             type="date"
             name="start_date"
@@ -198,7 +198,7 @@
 
         {{-- End Date --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Tanggal Akhir</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.end_date', 'Tanggal Akhir') }}</label>
           <input
             type="date"
             name="end_date"
@@ -209,11 +209,11 @@
 
         {{-- Document Search --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Dokumen</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.document', 'Dokumen') }}</label>
           <input
             type="text"
             name="document"
-            placeholder="Cari Kode / Judul..."
+            placeholder="{{ \App\Support\UiLocale::t('distribution.doc_placeholder', 'Cari Kode / Judul...') }}"
             value="{{ request('document') }}"
             class="input-modern"
           >
@@ -221,11 +221,11 @@
 
         {{-- User Search --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">User</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.user', 'User') }}</label>
           <input
             type="text"
             name="user"
-            placeholder="Cari Nama / Email..."
+            placeholder="{{ \App\Support\UiLocale::t('distribution.user_placeholder', 'Cari Nama / Email...') }}"
             value="{{ request('user') }}"
             class="input-modern"
           >
@@ -233,12 +233,12 @@
 
         {{-- Activity Dropdown --}}
         <div>
-          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">Aktivitas</label>
+          <label style="display:block; font-size:0.75rem; font-weight:600; color:#475569; margin-bottom:6px;">{{ \App\Support\UiLocale::t('distribution.activity', 'Aktivitas') }}</label>
           <select name="action" class="select-modern">
-            <option value="">-- Semua Aktivitas --</option>
-            <option value="preview_pdf" {{ request('action') === 'preview_pdf' ? 'selected' : '' }}>Membuka PDF</option>
-            <option value="download_pdf" {{ request('action') === 'download_pdf' ? 'selected' : '' }}>Mengunduh PDF</option>
-            <option value="download_master" {{ request('action') === 'download_master' ? 'selected' : '' }}>Mengunduh File Master</option>
+            <option value="">{{ \App\Support\UiLocale::t('distribution.all_activities', '-- Semua Aktivitas --') }}</option>
+            <option value="preview_pdf" {{ request('action') === 'preview_pdf' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('distribution.preview_pdf', 'Membuka PDF') }}</option>
+            <option value="download_pdf" {{ request('action') === 'download_pdf' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('distribution.download_pdf', 'Mengunduh PDF') }}</option>
+            <option value="download_master" {{ request('action') === 'download_master' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('distribution.download_master', 'Mengunduh File Master') }}</option>
           </select>
         </div>
 
@@ -248,17 +248,17 @@
       <div style="display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap:12px; border-top:1px solid #e2e8f0; padding-top:16px;">
         <div style="display:flex; gap:8px;">
           <button type="submit" style="height:40px;padding:0 20px;background:#1d4ed8;color:#ffffff;border:1px solid #1d4ed8;border-radius:8px;font-weight:600;font-size:0.88rem;cursor:pointer;transition:0.15s;display:inline-flex;align-items:center;gap:6px;" onmouseover="this.style.background='#1e40af'" onmouseout="this.style.background='#1d4ed8'">
-            <span class="material-symbols-outlined" style="font-size:18px;">filter_alt</span> Terapkan Filter
+            <span class="material-symbols-outlined" style="font-size:18px;">filter_alt</span> {{ \App\Support\UiLocale::t('distribution.apply_filter', 'Terapkan Filter') }}
           </button>
 
           <a href="{{ route('distribution.index') }}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;background:#ffffff;color:#64748b;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;font-size:0.88rem;text-decoration:none;transition:0.15s;box-sizing:border-box;" onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#ffffff'">
-            <span class="material-symbols-outlined" style="font-size:18px;">restart_alt</span> Reset
+            <span class="material-symbols-outlined" style="font-size:18px;">restart_alt</span> {{ \App\Support\UiLocale::t('labels.reset', 'Reset') }}
           </a>
         </div>
 
         <div>
           <a href="{{ request()->fullUrlWithQuery(['export' => 'csv']) }}" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 20px;background:#10b981;color:#ffffff;border:1px solid #10b981;border-radius:8px;font-weight:600;font-size:0.88rem;text-decoration:none;transition:0.15s;box-sizing:border-box;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
-            <span class="material-symbols-outlined" style="font-size:18px;">download</span> Export CSV
+            <span class="material-symbols-outlined" style="font-size:18px;">download</span> {{ \App\Support\UiLocale::t('distribution.export_csv', 'Export CSV') }}
           </a>
         </div>
       </div>
@@ -269,14 +269,14 @@
       <table style="width:100%;border-collapse:collapse;min-width:1000px; font-size:0.88rem;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #edf2f7;background:#f8fafc;">
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:150px;">Waktu</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:200px;">Trace ID</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:180px;">Aktivitas</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">Dokumen</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:90px;">Versi</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:220px;">User</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:120px;">Departemen</th>
-            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:130px;">IP Address</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:150px;">{{ \App\Support\UiLocale::t('distribution.time', 'Waktu') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:200px;">{{ \App\Support\UiLocale::t('distribution.trace_id', 'Trace ID') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:180px;">{{ \App\Support\UiLocale::t('distribution.activity', 'Aktivitas') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em;">{{ \App\Support\UiLocale::t('distribution.document', 'Dokumen') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:90px;">{{ \App\Support\UiLocale::t('recycle.version', 'Versi') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:220px;">{{ \App\Support\UiLocale::t('distribution.user', 'User') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:120px;">{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</th>
+            <th style="padding:14px 16px;font-weight:600;color:#475569;text-transform:uppercase;font-size:0.75rem;letter-spacing:0.05em; width:130px;">{{ \App\Support\UiLocale::t('distribution.ip_address', 'IP Address') }}</th>
           </tr>
         </thead>
         <tbody>

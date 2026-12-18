@@ -61,14 +61,14 @@
     {{-- Header --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
       <div>
-        <h2 style="margin:0;font-size:1.35rem;font-weight:700;color:#0f172a;">Master Document Inventory</h2>
+        <h2 style="margin:0;font-size:1.35rem;font-weight:700;color:#0f172a;">{{ \App\Support\UiLocale::t('pages.explorer_title', 'Master Document Inventory') }}</h2>
         <p style="margin:4px 0 0;font-size:0.86rem;color:#64748b;">
-          Document Explorer read-only untuk inventaris dokumen, versi aktif, kelengkapan file/teks, dan relasi historis.
+          {{ \App\Support\UiLocale::t('pages.explorer_subtitle', 'Document Explorer read-only untuk inventaris dokumen, versi aktif, kelengkapan file/teks, dan relasi historis.') }}
         </p>
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <a href="{{ route('documents.index') }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#f8fafc;color:#334155;border:1px solid #cbd5e1;border-radius:999px;font-weight:600;text-decoration:none;font-size:0.85rem;">
-          Daftar Dokumen Lama
+          {{ \App\Support\UiLocale::t('labels.legacy_list', 'Daftar Dokumen Lama') }}
         </a>
       </div>
     </div>
@@ -76,21 +76,21 @@
     {{-- Summary Cards --}}
     <div class="summary-grid">
       <div class="summary-card">
-        <div class="summary-label">Total Documents</div>
+        <div class="summary-label">{{ \App\Support\UiLocale::t('labels.total_documents', 'Total Documents') }}</div>
         <div class="summary-value">{{ number_format($summary['total_documents']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#bbf7d0;background:#f0fdf4;">
-        <div class="summary-label" style="color:#166534;">Approved Active</div>
+        <div class="summary-label" style="color:#166534;">{{ \App\Support\UiLocale::t('labels.approved_active', 'Approved Active') }}</div>
         <div class="summary-value" style="color:#15803d;">{{ number_format($summary['approved_active']) }}</div>
       </div>
       @if($canViewNoVersion)
       <div class="summary-card" style="border-color:#fecaca;background:#fef2f2;">
-        <div class="summary-label" style="color:#991b1b;">No Version</div>
+        <div class="summary-label" style="color:#991b1b;">{{ \App\Support\UiLocale::t('labels.no_version', 'No Version') }}</div>
         <div class="summary-value" style="color:#b91c1c;">{{ number_format($summary['no_version']) }}</div>
       </div>
       @endif
       <div class="summary-card" style="border-color:#bfdbfe;background:#eff6ff;">
-        <div class="summary-label" style="color:#1e40af;">Historical Related Links</div>
+        <div class="summary-label" style="color:#1e40af;">{{ \App\Support\UiLocale::t('labels.historical_links', 'Historical Related Links') }}</div>
         <div class="summary-value" style="color:#1d4ed8;">{{ number_format($summary['with_historical_links']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#fde68a;background:#fffbeb;">
@@ -104,85 +104,85 @@
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;align-items:end;">
 
         <div class="exp-search-col" style="min-width:0;">
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Cari (Kode / Judul / Isi Aktif)</label>
-          <input type="text" name="search" class="exp-input" placeholder="Ketik kode, judul, atau kata kunci..." value="{{ $filters['search'] ?? '' }}">
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('explorer.search_label', 'Cari (Kode / Judul / Isi Aktif)') }}</label>
+          <input type="text" name="search" class="exp-input" placeholder="{{ \App\Support\UiLocale::t('explorer.search_placeholder', 'Ketik kode, judul, atau kata kunci...') }}" value="{{ $filters['search'] ?? '' }}">
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Departemen</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</label>
           <select name="department" class="exp-select">
-            <option value="">-- Semua Departemen --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_departments', '-- Semua Departemen --') }}</option>
             @foreach($departments as $dept)
               <option value="{{ $dept->code }}" {{ ($filters['department'] ?? '') == $dept->code || ($filters['department'] ?? '') == (string)$dept->id ? 'selected' : '' }}>
-                {{ $dept->code }} - {{ $dept->name }}
+                {{ $dept->code }} - {{ \App\Support\UiLocale::department($dept->code, $dept->name) }}
               </option>
             @endforeach
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Kategori</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.category', 'Kategori') }}</label>
           <select name="category" class="exp-select">
-            <option value="">-- Semua Kategori --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_categories', '-- Semua Kategori --') }}</option>
             @foreach($categories as $cat)
               <option value="{{ $cat->code }}" {{ ($filters['category'] ?? '') == $cat->code || ($filters['category'] ?? '') == (string)$cat->id ? 'selected' : '' }}>
-                {{ $cat->code }} - {{ $cat->name }}
+                {{ $cat->code }} - {{ \App\Support\UiLocale::category($cat->code, $cat->name) }}
               </option>
             @endforeach
-            <option value="none" {{ ($filters['category'] ?? '') === 'none' ? 'selected' : '' }}>Tanpa Kategori</option>
+            <option value="none" {{ ($filters['category'] ?? '') === 'none' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('labels.no_category', 'Tanpa Kategori') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Status Versi</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('explorer.version_status', 'Status Versi') }}</label>
           <select name="version_status" class="exp-select">
-            <option value="">-- Semua Status --</option>
-            <option value="approved" {{ ($filters['version_status'] ?? '') === 'approved' ? 'selected' : '' }}>Approved</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_statuses', '-- Semua Status --') }}</option>
+            <option value="approved" {{ ($filters['version_status'] ?? '') === 'approved' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('approved', 'Approved') }}</option>
             @if($canViewNoVersion)
-              <option value="no_version" {{ ($filters['version_status'] ?? '') === 'no_version' ? 'selected' : '' }}>No Version</option>
+              <option value="no_version" {{ ($filters['version_status'] ?? '') === 'no_version' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('no_version', 'No Version') }}</option>
             @endif
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">PDF Path Terdaftar</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('explorer.pdf_registered', 'PDF Path Terdaftar') }}</label>
           <select name="pdf_registered" class="exp-select">
-            <option value="">-- Semua --</option>
-            <option value="yes" {{ ($filters['pdf_registered'] ?? '') === 'yes' ? 'selected' : '' }}>Terdaftar</option>
-            <option value="no" {{ ($filters['pdf_registered'] ?? '') === 'no' ? 'selected' : '' }}>Belum Ada</option>
+            <option value="">-- {{ \App\Support\UiLocale::t('labels.all', 'Semua') }} --</option>
+            <option value="yes" {{ ($filters['pdf_registered'] ?? '') === 'yes' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.registered', 'Terdaftar') }}</option>
+            <option value="no" {{ ($filters['pdf_registered'] ?? '') === 'no' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.not_registered', 'Belum Ada') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Status Fisik PDF</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('explorer.pdf_exists', 'Status Fisik PDF') }}</label>
           <select name="pdf_exists" class="exp-select">
-            <option value="">-- Semua --</option>
-            <option value="exists" {{ in_array($filters['pdf_exists'] ?? '', ['exists', 'yes'], true) ? 'selected' : '' }}>Terdaftar &amp; File Ditemukan</option>
-            <option value="missing" {{ ($filters['pdf_exists'] ?? '') === 'missing' ? 'selected' : '' }}>Terdaftar, File Hilang</option>
-            <option value="unregistered" {{ ($filters['pdf_exists'] ?? '') === 'unregistered' ? 'selected' : '' }}>PDF Path Belum Terdaftar</option>
+            <option value="">-- {{ \App\Support\UiLocale::t('labels.all', 'Semua') }} --</option>
+            <option value="exists" {{ in_array($filters['pdf_exists'] ?? '', ['exists', 'yes'], true) ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.pdf_found', 'Terdaftar & File Ditemukan') }}</option>
+            <option value="missing" {{ ($filters['pdf_exists'] ?? '') === 'missing' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.pdf_missing', 'Terdaftar, File Hilang') }}</option>
+            <option value="unregistered" {{ ($filters['pdf_exists'] ?? '') === 'unregistered' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.pdf_unregistered', 'PDF Path Belum Terdaftar') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Ketersediaan Teks</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('explorer.text_availability', 'Ketersediaan Teks') }}</label>
           <select name="text_availability" class="exp-select">
-            <option value="">-- Semua --</option>
-            <option value="yes" {{ ($filters['text_availability'] ?? '') === 'yes' ? 'selected' : '' }}>Ada Teks</option>
-            <option value="no" {{ ($filters['text_availability'] ?? '') === 'no' ? 'selected' : '' }}>Tanpa Teks</option>
+            <option value="">-- {{ \App\Support\UiLocale::t('labels.all', 'Semua') }} --</option>
+            <option value="yes" {{ ($filters['text_availability'] ?? '') === 'yes' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.has_text', 'Ada Teks') }}</option>
+            <option value="no" {{ ($filters['text_availability'] ?? '') === 'no' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.no_text', 'Tanpa Teks') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Historical Links</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.historical_links', 'Historical Links') }}</label>
           <select name="has_links" class="exp-select">
-            <option value="">-- Semua --</option>
-            <option value="yes" {{ ($filters['has_links'] ?? '') === 'yes' ? 'selected' : '' }}>Memiliki Links</option>
-            <option value="no" {{ ($filters['has_links'] ?? '') === 'no' ? 'selected' : '' }}>Tanpa Links</option>
+            <option value="">-- {{ \App\Support\UiLocale::t('labels.all', 'Semua') }} --</option>
+            <option value="yes" {{ ($filters['has_links'] ?? '') === 'yes' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.has_links', 'Memiliki Links') }}</option>
+            <option value="no" {{ ($filters['has_links'] ?? '') === 'no' ? 'selected' : '' }}>{{ \App\Support\UiLocale::t('explorer.no_links', 'Tanpa Links') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Per Halaman</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.per_page', 'Per Halaman') }}</label>
           <select name="per_page" class="exp-select">
             @foreach([25, 50, 100] as $pp)
               <option value="{{ $pp }}" {{ (int)($filters['per_page'] ?? 25) === $pp ? 'selected' : '' }}>{{ $pp }}</option>
@@ -194,16 +194,16 @@
           <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;color:#334155;cursor:pointer;">
             <input type="hidden" name="include_content" value="0">
             <input type="checkbox" name="include_content" value="1" {{ ($filters['include_content'] ?? '1') !== '0' ? 'checked' : '' }}>
-            Cari isi aktif
+            {{ \App\Support\UiLocale::t('explorer.include_content', 'Cari isi aktif') }}
           </label>
         </div>
 
         <div style="display:flex;gap:8px;">
           <button type="submit" style="height:40px;padding:0 20px;background:#1d4ed8;color:#fff;border:1px solid #1d4ed8;border-radius:8px;font-weight:600;font-size:0.875rem;cursor:pointer;">
-            Filter
+            {{ \App\Support\UiLocale::t('labels.filter', 'Filter') }}
           </button>
           <a href="{{ route('documents.explorer') }}" style="display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;background:#fff;color:#64748b;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;font-size:0.875rem;text-decoration:none;">
-            Reset
+            {{ \App\Support\UiLocale::t('labels.reset', 'Reset') }}
           </a>
         </div>
 
@@ -215,13 +215,13 @@
       <table style="width:100%;border-collapse:collapse;min-width:1050px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #e2e8f0;background:#f8fafc;">
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Doc Code</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Title</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Category</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Department</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Active Version</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">Readiness</th>
-            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;text-align:right;">Action</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.doc_code', 'Doc Code') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.doc_title', 'Title') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.category', 'Category') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.department', 'Department') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.active_version', 'Active Version') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.readiness', 'Readiness') }}</th>
+            <th style="padding:12px;font-size:0.78rem;font-weight:700;color:#334155;text-transform:uppercase;text-align:right;">{{ \App\Support\UiLocale::t('labels.action', 'Action') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -254,10 +254,10 @@
                 @if($ver)
                   <span style="font-weight:600;color:#0f172a;font-size:0.86rem;">{{ $ver->version_label }}</span>
                   <span class="badge-pill" style="margin-left:4px;background:{{ $ver->status === 'approved' ? '#dcfce7' : '#fef3c7' }};color:{{ $ver->status === 'approved' ? '#166534' : '#92400e' }};">
-                    {{ ucfirst($ver->status) }}
+                    {{ \App\Support\UiLocale::status($ver->status, ucfirst($ver->status)) }}
                   </span>
                 @else
-                  <span class="badge-pill" style="background:#fee2e2;color:#991b1b;">NO_VERSION</span>
+                  <span class="badge-pill" style="background:#fee2e2;color:#991b1b;">{{ \App\Support\UiLocale::status('no_version', 'NO_VERSION') }}</span>
                 @endif
               </td>
               <td style="padding:10px 12px;">

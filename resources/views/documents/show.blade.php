@@ -191,8 +191,29 @@
     <div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <code style="font-family: var(--mono-font); font-size:12px; background:#e0ebff; color:#0b63d4; border-radius:4px; padding: 3px 8px; font-weight: 700;">{{ $document->doc_code }}</code>
+        @php
+          $isMandarinUi = \App\Support\UiLocale::isMandarin();
+          $tState = $translationState ?? [
+              'translation' => null,
+              'state' => 'missing',
+              'hash_matches' => false,
+              'can_display_mandarin' => false,
+              'display_title' => null,
+              'display_text' => null,
+              'notice' => '此版本尚未提供繁體中文翻譯。',
+          ];
+        @endphp
         <h1 style="font-size:24px; font-weight:800; color:#1e293b; margin:0; display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          {{ $document->title }}
+          @if($isMandarinUi && $tState['can_display_mandarin'] && !empty($tState['display_title']))
+            {{ $tState['display_title'] }}
+          @else
+            {{ $document->title }}
+            @if($isMandarinUi)
+              <span style="font-size:11px; font-weight:700; color:#92400e; background:#fef3c7; border:1px solid #fde68a; border-radius:9999px; padding:2px 8px;">
+                {{ $tState['can_display_mandarin'] ? ($tState['title_notice'] ?? '此版本尚未提供繁體中文標題翻譯') : ($tState['notice'] ?? '此版本尚未提供繁體中文標題翻譯') }}
+              </span>
+            @endif
+          @endif
         </h1>
         @if($revisionCandidate)
           <span style="font-size: 11px; font-weight: 700; color: #b45309; background-color: #fef3c7; border: 1px solid #fde68a; border-radius: 9999px; padding: 3.5px 10px; text-transform: uppercase; letter-spacing: 0.05em; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle;">
@@ -212,17 +233,17 @@
       <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
         @if($canEditDocument)
           <button class="btn" id="btnEditDoc" type="button" style="display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #ffffff; font-weight: 600; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; transition: background 0.2s;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">edit</span> Edit Metadata
+            <span class="material-symbols-outlined" style="font-size: 18px;">edit</span> {{ \App\Support\UiLocale::t('labels.edit_metadata', 'Edit Metadata') }}
           </button>
           
           <a class="btn" href="{{ route('versions.create') }}?document_id={{ $document->id }}" style="display: inline-flex; align-items: center; gap: 6px; background: #059669; color: #ffffff; font-weight: 600; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-size: 14px; transition: background 0.2s;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">add_circle</span> Create Revision
+            <span class="material-symbols-outlined" style="font-size: 18px;">add_circle</span> {{ \App\Support\UiLocale::t('labels.create_revision', 'Create Revision') }}
           </a>
         @endif
 
         @if(Route::has('documents.compare'))
           <a class="btn" href="{{ route('documents.compare', $document->id ?? 0) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155 !important; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 14px; transition: background 0.2s;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">difference</span> Compare Engine
+            <span class="material-symbols-outlined" style="font-size: 18px;">difference</span> {{ \App\Support\UiLocale::t('labels.compare_engine', 'Compare Engine') }}
           </a>
         @endif
       </div>
@@ -240,7 +261,7 @@
 
         @if($currentVersion && $masterAvailable && Route::has('documents.versions.downloadMaster'))
           <a class="btn" href="{{ route('documents.versions.downloadMaster', $currentVersion->id) }}" style="display: inline-flex; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #cbd5e1; color: #475569 !important; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: 14px;">
-            <span class="material-symbols-outlined" style="font-size: 18px;">article</span> Download Master
+            <span class="material-symbols-outlined" style="font-size: 18px;">article</span> {{ \App\Support\UiLocale::t('labels.download_master', 'Download Master') }}
           </a>
         @endif
       </div>
@@ -272,10 +293,10 @@
   {{-- Subtle Action Helper Legend --}}
   <div style="margin-top: 0; margin-bottom: 24px; padding: 0 4px; display: flex; gap: 24px; font-size: 11px; color: #6b7280; flex-wrap: wrap;">
     <div style="display: flex; align-items: center; gap: 4px;">
-      <span style="font-weight: 600; color: #4b5563;">Edit Metadata:</span> Perbarui informasi dokumen tanpa membuat revisi baru.
+      <span style="font-weight: 600; color: #4b5563;">{{ \App\Support\UiLocale::t('labels.edit_metadata', 'Edit Metadata') }}:</span> {{ \App\Support\UiLocale::t('labels.edit_metadata_hint', 'Perbarui informasi dokumen tanpa membuat revisi baru.') }}
     </div>
     <div style="display: flex; align-items: center; gap: 4px;">
-      <span style="font-weight: 600; color: #4b5563;">Create Revision:</span> Ajukan perubahan isi dokumen melalui workflow approval.
+      <span style="font-weight: 600; color: #4b5563;">{{ \App\Support\UiLocale::t('labels.create_revision', 'Create Revision') }}:</span> {{ \App\Support\UiLocale::t('labels.create_revision_hint', 'Ajukan perubahan isi dokumen melalui workflow approval.') }}
     </div>
   </div>
 
@@ -283,7 +304,7 @@
   <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:12px; padding:12px 20px; margin-bottom:16px; box-shadow:0 4px 6px rgba(0,0,0,0.02);">
     <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
       <span class="material-symbols-outlined" style="color:#004ac6; font-size:22px;">verified</span>
-      <h3 style="font-size:15px; font-weight:700; color:#1e293b; margin:0;">Active Version Panel</h3>
+      <h3 style="font-size:15px; font-weight:700; color:#1e293b; margin:0;">{{ \App\Support\UiLocale::t('labels.active_version_panel', 'Active Version Panel') }}</h3>
       <span style="font-size:11px; color:#64748b; background:#f1f5f9; padding:2px 8px; border-radius:12px; margin-left:auto; font-weight:600;">ISO 9001:2015 Approved</span>
     </div>
     
@@ -415,7 +436,25 @@
         @endphp
 
         <div style="background:#ffffff; border:1px solid #f1f5f9; border-radius:8px; padding:20px; position:relative; overflow:hidden;">
-          @if($currentVersion && $cleanText !== '')
+          @if($isMandarinUi)
+            @if($currentVersion && $tState['can_display_mandarin'] && !empty($tState['display_text']))
+              <div id="plainTextWrapper" style="max-height: none; overflow: hidden; transition: max-height 0.4s ease; position: relative;">
+                <div id="plainTextContent" style="white-space:pre-wrap; font-family:'Inter', sans-serif; font-size:14px; line-height:1.7; color:#334155;">{!! nl2br(e($tState['display_text'])) !!}</div>
+                <div id="plainTextFade" style="display: none; position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none; z-index: 5;"></div>
+              </div>
+              <div id="plainTextToggleWrap" style="display: none; justify-content: center; margin-top: 12px; border-top: 1px dashed #f1f5f9; padding-top: 12px; z-index: 10; position: relative;">
+                <button id="btnTogglePlainText" type="button" class="btn" style="display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; color: #004ac6 !important; font-weight: 600; padding: 6px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s;">
+                  <span id="toggleText">{{ \App\Support\UiLocale::t('labels.show_more', '展開全文') }}</span>
+                  <span class="material-symbols-outlined" id="toggleIcon" style="font-size: 18px; transition: transform 0.2s; color: #004ac6 !important;">expand_more</span>
+                </button>
+              </div>
+            @else
+              <div id="translationNoticeBox" style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:20px; color:#92400e;">
+                <div style="font-weight:700; font-size:14px; margin-bottom:4px;">繁體中文翻譯狀態（{{ $currentVersion->version_label ?? '-' }}）</div>
+                <div style="font-size:13px;">{{ $tState['can_display_mandarin'] ? ($tState['text_notice'] ?? '此版本尚未提供繁體中文內文翻譯。') : ($tState['notice'] ?? '此版本尚未提供繁體中文翻譯。') }}</div>
+              </div>
+            @endif
+          @elseif($currentVersion && $cleanText !== '')
             <div id="plainTextWrapper" style="max-height: none; overflow: hidden; transition: max-height 0.4s ease; position: relative;">
               <div id="plainTextContent" style="white-space:pre-wrap; font-family:'Inter', sans-serif; font-size:14px; line-height:1.7; color:#334155;">{!! nl2br(e($cleanText)) !!}</div>
               <div id="plainTextFade" style="display: none; position: absolute; bottom: 0; left: 0; right: 0; height: 80px; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1)); pointer-events: none; z-index: 5;"></div>
@@ -442,6 +481,88 @@
             </div>
           @endif
         </div>
+
+        {{-- Version-Bound Translation (zh-TW) Review & Companion Management --}}
+        @if($currentVersion && ($canReviewTranslation || $canEditDocument || !empty($tState['translation'])))
+          <div style="margin-top:16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div style="font-size:13px; font-weight:700; color:#0f172a;">
+                Terjemahan Mandarin (zh-TW) — Versi {{ $currentVersion->version_label }}
+                <span style="margin-left:8px; font-size:11px; padding:2px 8px; border-radius:9999px; background:#e2e8f0; color:#334155;">
+                  Status: {{ strtoupper($tState['state']) }}
+                </span>
+              </div>
+              @if(!empty($tState['translation']) && $tState['translation']->reviewer)
+                <div style="font-size:12px; color:#64748b;">
+                  Reviewed by {{ $tState['translation']->reviewer->name }}
+                  @if($tState['translation']->reviewed_at)
+                    ({{ $tState['translation']->reviewed_at->format('d M Y H:i') }})
+                  @endif
+                </div>
+              @endif
+            </div>
+
+            @if(!empty($tState['translation']) && $tState['translation']->error_message && $tState['state'] === 'needs_revision')
+              <div style="margin-top:8px; font-size:12px; color:#b42318; background:#fee4e2; border:1px solid #fecdca; padding:8px 10px; border-radius:6px;">
+                Catatan Revisi: {{ $tState['translation']->error_message }}
+              </div>
+            @endif
+
+            @if(!empty($canReviewTranslation) && !empty($tState['translation']) && $tState['hash_matches'])
+              <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <form method="POST" action="{{ route('versions.translation.review', $currentVersion->id) }}" style="display:inline;">
+                  @csrf
+                  <input type="hidden" name="decision" value="approved">
+                  <button type="submit" class="btn" style="background:#059669; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                    Setujui Terjemahan (Approve zh-TW)
+                  </button>
+                </form>
+
+                <form method="POST" action="{{ route('versions.translation.review', $currentVersion->id) }}" style="display:inline-flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  @csrf
+                  <input type="hidden" name="decision" value="needs_revision">
+                  <input type="text" name="note" placeholder="Catatan revisi (opsional)" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:12px;">
+                  <button type="submit" class="btn" style="background:#d97706; color:#fff; border:none; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                    Minta Revisi (Needs Revision)
+                  </button>
+                </form>
+              </div>
+            @endif
+
+            @if($canEditDocument)
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer; font-size:12px; font-weight:600; color:#2563eb;">
+                  {{ !empty($tState['translation']) ? 'Perbarui Terjemahan Mandarin (zh-TW)' : 'Tambah Terjemahan Mandarin (zh-TW)' }}
+                </summary>
+                <form method="POST" action="{{ route('versions.translation.upsert', $currentVersion->id) }}" style="margin-top:10px; display:grid; gap:10px;">
+                  @csrf
+                  <div>
+                    <label style="font-size:12px; font-weight:600; color:#475569;">Bahasa Sumber</label>
+                    @php $curSrcLang = $tState['translation']->source_language ?? 'id'; @endphp
+                    <select name="source_language" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+                      <option value="id" {{ $curSrcLang === 'id' ? 'selected' : '' }}>Bahasa Indonesia (id)</option>
+                      <option value="en" {{ $curSrcLang === 'en' ? 'selected' : '' }}>English (en)</option>
+                      <option value="mixed" {{ $curSrcLang === 'mixed' ? 'selected' : '' }}>Campuran / Mixed (id + en)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="font-size:12px; font-weight:600; color:#475569;">Judul Mandarin — 繁體中文標題</label>
+                    <input type="text" name="translated_title" maxlength="255" value="{{ $tState['translation']->translated_title ?? '' }}" placeholder="請輸入繁體中文文件標題（選填）" style="width:100%; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">
+                  </div>
+                  <div>
+                    <label style="font-size:12px; font-weight:600; color:#475569;">Terjemahan Mandarin — 繁體中文</label>
+                    <textarea name="translated_text" rows="5" placeholder="請在此貼上外部翻譯完成的繁體中文文件內容（選填）..." style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px;">{{ $tState['translation']->translated_text ?? '' }}</textarea>
+                  </div>
+                  <div>
+                    <button type="submit" class="btn" style="background:#2563eb; color:#fff; border:none; padding:6px 14px; border-radius:6px; font-size:12px; font-weight:600; cursor:pointer;">
+                      Simpan Terjemahan zh-TW (Pending Review)
+                    </button>
+                  </div>
+                </form>
+              </details>
+            @endif
+          </div>
+        @endif
 
         {{-- Signatures --}}
         @if(!empty($parsedSignatures))
@@ -631,28 +752,32 @@
       {{-- Document Details Sidebar --}}
       <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
-          <span class="material-symbols-outlined" style="font-size:18px;">info</span> Document Information
+          <span class="material-symbols-outlined" style="font-size:18px;">info</span> {{ \App\Support\UiLocale::t('labels.document_information', 'Document Information') }}
         </h3>
         <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Department</span>
-            <span style="font-weight:600; color:#1e293b;">{{ optional($document->department)->name ?? '-' }}</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.department', 'Department') }}</span>
+            <span style="font-weight:600; color:#1e293b;">{{ $document->department ? \App\Support\UiLocale::department($document->department->code, $document->department->name) : '-' }}</span>
           </div>
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Category</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.category', 'Category') }}</span>
             <span style="font-weight:600; color:#1e293b;">
               @php
                 $catLabel = '-';
                 if ($document->category_id) {
                     $catObj = \App\Models\Category::find($document->category_id);
-                    if ($catObj) $catLabel = ($catObj->code ? $catObj->code . ' - ' : '') . $catObj->name;
+                    if ($catObj) {
+                        $catName = \App\Support\UiLocale::category($catObj->code, $catObj->name);
+                        $catLabel = ($catObj->code ? $catObj->code . ' - ' : '') . $catName;
+                    }
                 }
                 if ($catLabel === '-' && $document->category) {
                     $catObj = \App\Models\Category::where('code', $document->category)->first();
                     if ($catObj) {
-                        $catLabel = ($catObj->code ? $catObj->code . ' - ' : '') . $catObj->name;
+                        $catName = \App\Support\UiLocale::category($catObj->code, $catObj->name);
+                        $catLabel = ($catObj->code ? $catObj->code . ' - ' : '') . $catName;
                     } else {
-                        $catLabel = $document->category;
+                        $catLabel = \App\Support\UiLocale::category($document->category, $document->category);
                     }
                 }
               @endphp
@@ -661,21 +786,21 @@
           </div>
           <div>
             <div style="display:flex; align-items:baseline;">
-              <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Revision Number</span>
+              <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.revision', 'Revision Number') }}</span>
               <span style="font-weight:600; color:#1e293b;">Rev. {{ str_pad((string)($document->revision_number ?? 0), 2, '0', STR_PAD_LEFT) }}</span>
             </div>
             <div style="font-size:11px; color:#94a3b8; margin-top:2px;">Official document revision.</div>
           </div>
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Effective Date</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.effective_date', 'Effective Date') }}</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->revision_date ? Carbon::parse($document->revision_date)->format('d M Y') : '-' }}</span>
           </div>
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Owner</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.owner', 'Owner') }}</span>
             <span style="font-weight:600; color:#1e293b;">{{ optional($currentVersion)->creator->name ?? 'System' }}</span>
           </div>
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">ISO Clause</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.iso_clause', 'ISO Clause') }}</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->short_code ?? '8.4.2' }}</span>
           </div>
         </div>
@@ -684,11 +809,11 @@
       {{-- Review Schedule Card --}}
       <div class="card" style="padding:12px 14px; border-radius:12px; border:1px solid #e2e8f0; background:#fff;">
         <h3 style="font-size:13px; font-weight:700; color:#475569; border-bottom:1px solid #f1f5f9; padding-bottom:8px; margin:0 0 12px; display:flex; align-items:center; gap:6px;">
-          <span class="material-symbols-outlined" style="font-size:18px;">calendar_today</span> Review Schedule
+          <span class="material-symbols-outlined" style="font-size:18px;">calendar_today</span> {{ \App\Support\UiLocale::t('labels.review_schedule', 'Review Schedule') }}
         </h3>
         <div style="display:flex; flex-direction:column; gap:8px; font-size:13px;">
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Last Review</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.last_review', 'Last Review') }}</span>
             <span style="font-weight:600; color:#1e293b;">{{ $document->revision_date ? Carbon::parse($document->revision_date)->format('d M Y') : '-' }}</span>
           </div>
           @php
@@ -696,13 +821,13 @@
             $isOverdue = $nextReview && $nextReview->isPast();
           @endphp
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Next Review</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.next_review', 'Next Review') }}</span>
             <span style="font-weight:600; @if($isOverdue) color:#ef4444; @else color:#1e293b; @endif">
               {{ $nextReview ? Carbon::parse($nextReview)->format('d M Y') : '-' }}
             </span>
           </div>
           <div style="display:flex; align-items:baseline;">
-            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">Frequency</span>
+            <span style="width:110px; color:#64748b; flex-shrink:0; font-weight:500;">{{ \App\Support\UiLocale::t('labels.frequency', 'Frequency') }}</span>
             <span style="font-weight:600; color:#1e293b;">
               @if($document->review_frequency == 12)
                 Annual
@@ -803,7 +928,7 @@
 
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #f1f5f9; padding-bottom:12px;">
       <h3 style="font-size:16px; font-weight:700; color:#1e293b; margin:0; display:flex; align-items:center; gap:6px;">
-        <span class="material-symbols-outlined" style="color:#004ac6;">edit</span> Edit Document Metadata
+        <span class="material-symbols-outlined" style="color:#004ac6;">edit</span> {{ \App\Support\UiLocale::t('labels.edit_metadata', 'Edit Document Metadata') }}
       </h3>
       <span class="material-symbols-outlined" style="cursor:pointer; color:#94a3b8;" onclick="document.getElementById('editModal').style.display='none'">close</span>
     </div>

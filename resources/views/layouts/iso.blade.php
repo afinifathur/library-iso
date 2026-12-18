@@ -1,6 +1,6 @@
 {{-- resources/views/layouts/iso.blade.php --}}
 <!doctype html>
-<html lang="en">
+<html lang="{{ \App\Support\UiLocale::isMandarin() ? 'zh-Hant-TW' : 'en' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -231,6 +231,31 @@
       gap: 6px;
       font-weight: 500;
     }
+    .iso-locale-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid #c3c6d7;
+      background: #f8f9fc;
+      color: #191b23;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .iso-locale-btn:hover {
+      background: #e7e7f3;
+      border-color: #004ac6;
+      color: #004ac6;
+    }
+    .iso-locale-btn.is-mandarin {
+      background: #eef2ff;
+      border-color: #004ac6;
+      color: #004ac6;
+    }
 
     /* ---- MAIN CONTENT AREA ---- */
     .iso-shell {
@@ -424,30 +449,30 @@
 
     {{-- MAIN group --}}
     <div class="iso-nav-group">
-      <span class="iso-nav-group-label">Main</span>
+      <span class="iso-nav-group-label">{{ \App\Support\UiLocale::t('nav.group_main', 'Main') }}</span>
 
       <a href="{{ route('dashboard.index') }}"
          class="iso-nav-link {{ request()->routeIs('dashboard.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">dashboard</span>
-        <span class="iso-nav-text">Dashboard</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.dashboard', 'Dashboard') }}</span>
       </a>
 
       <a href="{{ route('documents.index') }}"
          class="iso-nav-link {{ (request()->routeIs('documents.*') && !request()->routeIs('documents.explorer') && !request()->routeIs('documents.graph*')) || request()->routeIs('versions.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">description</span>
-        <span class="iso-nav-text">Documents</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.documents', 'Documents') }}</span>
       </a>
 
       <a href="{{ route('documents.explorer') }}"
          class="iso-nav-link {{ request()->routeIs('documents.explorer') ? 'active' : '' }}">
         <span class="material-symbols-outlined">inventory_2</span>
-        <span class="iso-nav-text">Document Explorer</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.document_explorer', 'Document Explorer') }}</span>
       </a>
 
       <a href="{{ route('documents.graph') }}"
          class="iso-nav-link {{ request()->routeIs('documents.graph*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">account_tree</span>
-        <span class="iso-nav-text">Graph View</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.graph_view', 'Graph View') }}</span>
       </a>
 
       @auth
@@ -462,7 +487,7 @@
              style="justify-content:space-between;">
             <span style="display:inline-flex;align-items:center;gap:10px;">
               <span class="material-symbols-outlined">hub</span>
-              <span class="iso-nav-text">Relationship Review</span>
+              <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.relationship_review', 'Relationship Review') }}</span>
             </span>
             @if($scopedRelPending > 0)
               <span class="iso-nav-badge" style="background:#ef4444;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;">
@@ -478,7 +503,7 @@
           <a href="{{ route('drafts.index') }}"
              class="iso-nav-link {{ request()->routeIs('drafts.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">edit_document</span>
-            <span class="iso-nav-text">Draft Container</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.draft_container', 'Draft Container') }}</span>
           </a>
         @endif
       @endauth
@@ -488,7 +513,7 @@
           <a href="{{ route('approval.index') }}"
              class="iso-nav-link {{ request()->routeIs('approval.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">task_alt</span>
-            <span class="iso-nav-text">Approval Queue</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.approval_queue', 'Approval Queue') }}</span>
           </a>
         @endif
       @endauth
@@ -498,7 +523,7 @@
           <a href="{{ route('reviews.due') }}"
              class="iso-nav-link {{ request()->routeIs('reviews.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">fact_check</span>
-            <span class="iso-nav-text">Review Program</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.review_program', 'Review Program') }}</span>
           </a>
         @endif
       @endauth
@@ -506,31 +531,31 @@
 
     {{-- ADMINISTRATION group --}}
     <div class="iso-nav-group">
-      <span class="iso-nav-group-label">Administration</span>
+      <span class="iso-nav-group-label">{{ \App\Support\UiLocale::t('nav.group_administration', 'Administration') }}</span>
 
       <a href="{{ route('categories.index') }}"
          class="iso-nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">folder_open</span>
-        <span class="iso-nav-text">Categories</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.categories', 'Categories') }}</span>
       </a>
 
       <a href="{{ route('departments.index') }}"
          class="iso-nav-link {{ request()->routeIs('departments.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">corporate_fare</span>
-        <span class="iso-nav-text">Departments</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.departments', 'Departments') }}</span>
       </a>
     </div>
 
     {{-- COMPLIANCE group --}}
     <div class="iso-nav-group">
-      <span class="iso-nav-group-label">Compliance</span>
+      <span class="iso-nav-group-label">{{ \App\Support\UiLocale::t('nav.group_compliance', 'Compliance') }}</span>
 
       @auth
         @if(auth()->user()->hasAnyRole(['mr','director']))
           <a href="{{ route('audit.index') }}"
              class="iso-nav-link {{ request()->routeIs('audit.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">manage_search</span>
-            <span class="iso-nav-text">Audit Trail</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.audit_trail', 'Audit Trail') }}</span>
           </a>
         @endif
 
@@ -538,7 +563,7 @@
           <a href="{{ route('distribution.index') }}"
              class="iso-nav-link {{ request()->routeIs('distribution.*') ? 'active' : '' }}">
             <span class="material-symbols-outlined">assignment_ind</span>
-            <span class="iso-nav-text">Distribution Register</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.distribution_register', 'Distribution Register') }}</span>
           </a>
         @endif
       @endauth
@@ -546,41 +571,41 @@
       <a href="{{ route('recycle.index') }}"
          class="iso-nav-link {{ request()->routeIs('recycle.*') || request()->routeIs('revision.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">delete_sweep</span>
-        <span class="iso-nav-text">Recycle Bin</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.recycle_bin', 'Recycle Bin') }}</span>
       </a>
     </div>
 
     {{-- MEASUREMENT group --}}
     <div class="iso-nav-group">
-      <span class="iso-nav-group-label">Measurement</span>
+      <span class="iso-nav-group-label">{{ \App\Support\UiLocale::t('nav.group_measurement', 'Measurement') }}</span>
 
       <a href="{{ route('measurement-assets.index') }}"
          class="iso-nav-link {{ request()->routeIs('measurement-assets.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">monitoring</span>
-        <span class="iso-nav-text">Monitoring & Measuring Resources</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.measurement_resources', 'Monitoring & Measuring Resources') }}</span>
       </a>
     </div>
 
     {{-- QUALITY MANAGEMENT group --}}
     <div class="iso-nav-group">
-      <span class="iso-nav-group-label">Quality Management</span>
+      <span class="iso-nav-group-label">{{ \App\Support\UiLocale::t('nav.group_quality_management', 'Quality Management') }}</span>
 
       <a href="{{ route('quality-objectives.dashboard') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.dashboard') ? 'active' : '' }}">
         <span class="material-symbols-outlined">monitoring</span>
-        <span class="iso-nav-text">QMS Dashboard</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.qms_dashboard', 'QMS Dashboard') }}</span>
       </a>
 
       <a href="{{ route('quality-objectives.objectives.index') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.objectives.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">track_changes</span>
-        <span class="iso-nav-text">Quality Objectives</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.quality_objectives', 'Quality Objectives') }}</span>
       </a>
 
       <a href="{{ route('quality-objectives.periods.index') }}"
          class="iso-nav-link {{ request()->routeIs('quality-objectives.periods.*') ? 'active' : '' }}">
         <span class="material-symbols-outlined">calendar_today</span>
-        <span class="iso-nav-text">Periode Sasaran</span>
+        <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.quality_periods', 'Periode Sasaran') }}</span>
       </a>
     </div>
 
@@ -593,9 +618,9 @@
         </div>
         <form method="POST" action="{{ route('logout') }}">
           @csrf
-          <button type="submit" class="iso-logout-btn" title="Logout">
+          <button type="submit" class="iso-logout-btn" title="{{ \App\Support\UiLocale::t('nav.logout', 'Logout') }}">
             <span class="material-symbols-outlined">logout</span>
-            <span class="iso-nav-text">Logout</span>
+            <span class="iso-nav-text">{{ \App\Support\UiLocale::t('nav.logout', 'Logout') }}</span>
           </button>
         </form>
       </div>
@@ -608,6 +633,17 @@
     <h1 class="iso-topbar-title">@yield('title', 'ISO Library')</h1>
     <div class="iso-topbar-right">
       @auth
+        <form method="POST" action="{{ route('locale.toggle') }}" style="margin:0;">
+          @csrf
+          <input type="hidden" name="redirect_to" value="{{ request()->fullUrl() }}">
+          <button type="submit"
+                  id="iso-locale-toggle"
+                  class="iso-locale-btn {{ \App\Support\UiLocale::isMandarin() ? 'is-mandarin' : '' }}"
+                  title="{{ \App\Support\UiLocale::isMandarin() ? 'Switch back to Default Mode' : 'Switch UI to Traditional Chinese (zh-TW)' }}">
+            <span class="material-symbols-outlined" style="font-size:16px;">translate</span>
+            <span>{{ \App\Support\UiLocale::isMandarin() ? \App\Support\UiLocale::t('toggle.to_default', 'Default Mode') : \App\Support\UiLocale::t('toggle.to_mandarin', '繁體中文') }}</span>
+          </button>
+        </form>
         <div class="iso-topbar-user">
           <span class="material-symbols-outlined" style="font-size:18px;color:#737686;">account_circle</span>
           <span>{{ $username }}</span>
@@ -766,22 +802,22 @@
   <script>
     (function () {
       @if(session('success'))
-        Swal.fire({ icon:'success', title:'Berhasil', text:@json(session('success')), toast:true, position:'top-end', showConfirmButton:false, timer:2500, timerProgressBar:true });
+        Swal.fire({ icon:'success', title:@json(\App\Support\UiLocale::t('alerts.success', 'Berhasil')), text:@json(session('success')), toast:true, position:'top-end', showConfirmButton:false, timer:2500, timerProgressBar:true });
       @endif
       @if(session('error'))
-        Swal.fire({ icon:'error', title:'Perhatian', text:@json(session('error')), confirmButtonText:'Tutup' });
+        Swal.fire({ icon:'error', title:@json(\App\Support\UiLocale::t('alerts.warning', 'Perhatian')), text:@json(session('error')), confirmButtonText:@json(\App\Support\UiLocale::t('alerts.close', 'Tutup')) });
       @endif
       @if(session('warning'))
-        Swal.fire({ icon:'warning', title:'Perhatian', text:@json(session('warning')), confirmButtonText:'Tutup' });
+        Swal.fire({ icon:'warning', title:@json(\App\Support\UiLocale::t('alerts.warning', 'Perhatian')), text:@json(session('warning')), confirmButtonText:@json(\App\Support\UiLocale::t('alerts.close', 'Tutup')) });
       @endif
       @if(session('pending'))
         @if(Route::has('approval.index'))
           Swal.fire({
-            icon:'warning', title:'Pending', text:@json(session('pending')), showCancelButton:true,
-            confirmButtonText:'Lihat Antrian', cancelButtonText:'Tutup'
+            icon:'warning', title:@json(\App\Support\UiLocale::t('alerts.pending', 'Pending')), text:@json(session('pending')), showCancelButton:true,
+            confirmButtonText:@json(\App\Support\UiLocale::t('alerts.view_queue', 'Lihat Antrian')), cancelButtonText:@json(\App\Support\UiLocale::t('alerts.close', 'Tutup'))
           }).then(result => { if (result.isConfirmed) window.location = @json(route('approval.index')); });
         @else
-          Swal.fire({ icon:'warning', title:'Pending', text:@json(session('pending')), confirmButtonText:'Tutup' });
+          Swal.fire({ icon:'warning', title:@json(\App\Support\UiLocale::t('alerts.pending', 'Pending')), text:@json(session('pending')), confirmButtonText:@json(\App\Support\UiLocale::t('alerts.close', 'Tutup')) });
         @endif
       @endif
     })();

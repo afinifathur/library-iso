@@ -1,24 +1,24 @@
 @extends('layouts.iso')
 
-@section('title', 'Daftar Kategori')
+@section('title', \App\Support\UiLocale::t('admin.categories_title', 'Daftar Kategori'))
 
 @section('content')
 <div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
   <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);">
 
     <h2 style="margin:0 0 18px;font-size:1.35rem;font-weight:600;">
-        Daftar Kategori
+        {{ \App\Support\UiLocale::t('admin.categories_title', 'Daftar Kategori') }}
     </h2>
 
     <div style="overflow:auto;">
         <table style="width:100%;border-collapse:collapse;min-width:860px;">
             <thead>
                 <tr style="text-align:left;border-bottom:1px solid #eef2f7;">
-                    <th style="padding:12px 10px;font-weight:600;color:#0f172a;">Kode</th>
-                    <th style="padding:12px 10px;font-weight:600;color:#0f172a;">Tipe Dokumen</th>
-                    <th style="padding:12px 10px;width:140px;font-weight:600;color:#0f172a;text-align:center;">Dokumen Aktif</th>
-                    <th style="padding:12px 10px;width:140px;font-weight:600;color:#0f172a;text-align:center;">In Progress</th>
-                    <th style="padding:12px 10px;width:160px;font-weight:600;color:#0f172a;text-align:right;">Aksi</th>
+                    <th style="padding:12px 10px;font-weight:600;color:#0f172a;">{{ \App\Support\UiLocale::t('labels.code', 'Kode') }}</th>
+                    <th style="padding:12px 10px;font-weight:600;color:#0f172a;">{{ \App\Support\UiLocale::t('categories_page.doc_type', 'Tipe Dokumen') }}</th>
+                    <th style="padding:12px 10px;width:140px;font-weight:600;color:#0f172a;text-align:center;">{{ \App\Support\UiLocale::t('categories_page.active_docs', 'Dokumen Aktif') }}</th>
+                    <th style="padding:12px 10px;width:140px;font-weight:600;color:#0f172a;text-align:center;">{{ \App\Support\UiLocale::t('categories_page.in_progress', 'In Progress') }}</th>
+                    <th style="padding:12px 10px;width:160px;font-weight:600;color:#0f172a;text-align:right;">{{ \App\Support\UiLocale::t('labels.action', 'Aksi') }}</th>
                 </tr>
             </thead>
 
@@ -27,7 +27,7 @@
                     <tr style="border-bottom:1px solid #f4f6fa;">
                         <td style="padding:12px 10px;"><strong>{{ $cat->code }}</strong></td>
 
-                        <td style="padding:12px 10px;">{{ $cat->name }}</td>
+                        <td style="padding:12px 10px;">{{ \App\Support\UiLocale::category($cat->code, $cat->name) }}</td>
 
                         <td style="padding:12px 10px;text-align:center;">
                             <span style="display:inline-block;background:#e8f0ff;color:#2563eb;padding:6px 12px;border-radius:10px;font-weight:600;">
@@ -63,14 +63,14 @@
                                "
                                onmouseover="this.style.background='#1e40af'"
                                onmouseout="this.style.background='#1d4ed8'">
-                                Buka Dokumen
+                                {{ \App\Support\UiLocale::t('categories_page.open_docs', 'Buka Dokumen') }}
                             </a>
                         </td>
                     </tr>
                 @empty
                     <tr>
                         <td colspan="5" style="padding:24px 10px;text-align:center;color:#6b7280;">
-                            Belum ada kategori.
+                            {{ \App\Support\UiLocale::t('categories_page.empty', 'Belum ada kategori.') }}
                         </td>
                     </tr>
                 @endforelse

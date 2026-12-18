@@ -28,6 +28,27 @@
       <textarea name="pasted_text" rows="8" style="width:100%">{{ old('pasted_text', $version->pasted_text) }}</textarea>
     </div>
 
+    @php $editZhTw = $version->zhTwTranslation ?? null; @endphp
+    <div style="margin-bottom:10px;">
+      <label>Bahasa Sumber Dokumen</label><br>
+      @php $editSrcLang = old('source_language', $editZhTw->source_language ?? 'id'); @endphp
+      <select name="source_language" class="input">
+        <option value="id" {{ $editSrcLang === 'id' ? 'selected' : '' }}>Bahasa Indonesia (id)</option>
+        <option value="en" {{ $editSrcLang === 'en' ? 'selected' : '' }}>English (en)</option>
+        <option value="mixed" {{ $editSrcLang === 'mixed' ? 'selected' : '' }}>Campuran / Mixed (id + en)</option>
+      </select>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>Judul Mandarin — 繁體中文標題 (Opsional)</label><br>
+      <input type="text" name="translated_title" maxlength="255" class="input" style="width:100%" value="{{ old('translated_title', $editZhTw->translated_title ?? '') }}" placeholder="請輸入繁體中文文件標題（選填）">
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <label>Terjemahan Mandarin — 繁體中文 (Opsional)</label><br>
+      <textarea name="translated_text" rows="8" style="width:100%" placeholder="請在此貼上外部翻譯完成的繁體中文文件內容（選填）...">{{ old('translated_text', $editZhTw->translated_text ?? '') }}</textarea>
+    </div>
+
     <div style="margin-bottom:10px;">
       <label>Change note</label><br>
       <input name="change_note" value="{{ old('change_note', $version->change_note) }}" class="input">

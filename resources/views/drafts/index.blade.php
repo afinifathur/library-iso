@@ -1,11 +1,11 @@
 {{-- resources/views/drafts/index.blade.php --}}
 @extends('layouts.iso')
 
-@section('title', 'Drafts')
+@section('title', \App\Support\UiLocale::t('admin.drafts_title', 'Drafts'))
 
 @section('content')
 <div class="page-card">
-    <h2 class="h2">Draft Container</h2>
+    <h2 class="h2">{{ \App\Support\UiLocale::t('admin.drafts_title', 'Draft Container') }}</h2>
 
     <div style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap;">
         <a href="{{ route('drafts.index', ['filter' => 'draft']) }}" class="btn btn-secondary" aria-pressed="{{ request('filter') === 'draft' ? 'true' : 'false' }}"><span class="material-symbols-outlined" style="font-size:18px;">draft</span> Drafts</a>

@@ -403,6 +403,50 @@
                     <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
                 @enderror
             </div>
+
+            @php
+                $draftVersionForForm = isset($document)
+                    ? ($document->relationLoaded('currentVersion') ? $document->currentVersion : ($document->currentVersion ?? null))
+                    : null;
+                $draftTranslation = ($draftVersionForForm && strtolower((string) $draftVersionForForm->status) === 'draft')
+                    ? ($draftVersionForForm->relationLoaded('zhTwTranslation') ? $draftVersionForForm->zhTwTranslation : $draftVersionForForm->zhTwTranslation()->first())
+                    : null;
+                $selectedSourceLang = old('source_language', $draftTranslation->source_language ?? 'id');
+            @endphp
+
+            {{-- MANDARIN TITLE (OPTIONAL) --}}
+            <div class="form-group">
+                <label class="form-group-label">Judul Mandarin — 繁體中文標題 (Opsional)</label>
+                <input type="text"
+                       name="translated_title"
+                       value="{{ old('translated_title', $draftTranslation->translated_title ?? '') }}"
+                       maxlength="255"
+                       class="modern-input"
+                       placeholder="請輸入繁體中文文件標題（選填）">
+                @error('translated_title')
+                    <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
+                @enderror
+            </div>
+
+            {{-- SOURCE LANGUAGE --}}
+            <div class="form-group">
+                <label class="form-group-label">Bahasa Sumber Dokumen</label>
+                <div class="modern-select-wrapper">
+                    <select name="source_language" class="modern-select">
+                        <option value="id" {{ $selectedSourceLang === 'id' ? 'selected' : '' }}>Bahasa Indonesia (id)</option>
+                        <option value="en" {{ $selectedSourceLang === 'en' ? 'selected' : '' }}>English (en)</option>
+                        <option value="mixed" {{ $selectedSourceLang === 'mixed' ? 'selected' : '' }}>Campuran / Mixed (id + en)</option>
+                    </select>
+                    <span class="modern-select-arrow">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </span>
+                </div>
+                @error('source_language')
+                    <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
+                @enderror
+            </div>
         </div>
     </div>
 
@@ -518,18 +562,38 @@
 
             {{-- PASTED TEXT --}}
             <div class="form-group grid-full">
-                <label class="form-group-label">Salin Isi Dokumen (Wajib)</label>
+                <label class="form-group-label">
+                    Salin Isi Dokumen (Wajib)
+                    @if(empty($document)) <span class="required-star">*</span> @endif
+                </label>
                 @php
                     $pastedDefault = old('pasted_text', isset($document) ? optional($document->relationLoaded('currentVersion') ? $document->currentVersion : ($document->currentVersion ?? null))->pasted_text ?? '' : '');
                 @endphp
                 <textarea name="pasted_text"
                           rows="8"
                           class="modern-textarea"
-                          style="min-height: 180px;">{{ $pastedDefault }}</textarea>
+                          style="min-height: 180px;"
+                          {{ empty($document) ? 'required' : '' }}>{{ $pastedDefault }}</textarea>
                 <div class="textarea-helper">
-                    Digunakan untuk pencarian isi dokumen.
+                    Digunakan sebagai teks sumber resmi dan untuk pencarian isi dokumen.
                 </div>
                 @error('pasted_text')
+                    <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
+                @enderror
+            </div>
+
+            {{-- MANDARIN TRANSLATED TEXT (OPTIONAL) --}}
+            <div class="form-group grid-full">
+                <label class="form-group-label">Terjemahan Mandarin — 繁體中文 (Opsional)</label>
+                <textarea name="translated_text"
+                          rows="8"
+                          class="modern-textarea"
+                          style="min-height: 180px;"
+                          placeholder="請在此貼上外部翻譯完成的繁體中文文件內容（選填）...">{{ old('translated_text', $draftTranslation->translated_text ?? '') }}</textarea>
+                <div class="textarea-helper">
+                    Terjemahan pendamping dalam 繁體中文 (zh-TW) yang terikat pada versi dokumen ini. Tidak menggantikan teks asli dan tidak diterjemahkan otomatis.
+                </div>
+                @error('translated_text')
                     <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
                 @enderror
             </div>

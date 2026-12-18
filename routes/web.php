@@ -11,6 +11,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\ApprovalController;
 use App\Http\Controllers\DocumentVersionController;
 use App\Http\Controllers\DraftController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\RecycleController;
 use App\Http\Controllers\ReviewController;
@@ -55,6 +56,9 @@ Route::post('/logout', [AuthController::class, 'logout'])
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
+
+    // Global UI Mode Toggle (Default <-> zh-TW)
+    Route::post('/locale/toggle', [LocaleController::class, 'toggle'])->name('locale.toggle');
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
@@ -158,6 +162,12 @@ Route::middleware('auth')->group(function () {
 
         Route::put('{version}',                [DocumentVersionController::class, 'update'])
             ->whereNumber('version')->name('update');
+
+        Route::post('{version}/translation',        [\App\Http\Controllers\DocumentVersionTranslationController::class, 'upsert'])
+            ->whereNumber('version')->name('translation.upsert');
+
+        Route::post('{version}/translation/review', [\App\Http\Controllers\DocumentVersionTranslationController::class, 'review'])
+            ->whereNumber('version')->name('translation.review');
 
         Route::get('{version}/choose-compare', [DocumentController::class, 'chooseCompare'])
             ->whereNumber('version')->name('chooseCompare');

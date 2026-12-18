@@ -1,6 +1,6 @@
 @extends('layouts.iso')
 
-@section('title', 'Daftar Dokumen')
+@section('title', \App\Support\UiLocale::t('pages.documents_title', 'Daftar Dokumen'))
 
 @section('content')
 <style>
@@ -139,11 +139,11 @@
     {{-- Header Area --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
       <h2 style="margin:0;font-size:1.35rem;font-weight:600;color:#0f172a;">
-        Daftar Dokumen
+        {{ \App\Support\UiLocale::t('pages.documents_title', 'Daftar Dokumen') }}
       </h2>
       <div>
         <a class="btn btn-primary" href="{{ route('documents.create') }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:#1d4ed8;color:#ffffff;border-radius:999px;font-weight:600;text-decoration:none;font-size:0.88rem;border:1px solid #1d4ed8;transition:0.15s;" onmouseover="this.style.background='#1e40af'" onmouseout="this.style.background='#1d4ed8'">
-          <span class="material-symbols-outlined" style="font-size:18px;">add</span> Tambah Dokumen
+          <span class="material-symbols-outlined" style="font-size:18px;">add</span> {{ \App\Support\UiLocale::t('labels.add_document', 'Tambah Dokumen') }}
         </a>
       </div>
     </div>
@@ -191,12 +191,12 @@
       <table style="width:100%;border-collapse:collapse;min-width:1000px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #edf2f7;background:#f8fafc;">
-            <th style="width:15%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;border-top-left-radius:8px;border-bottom-left-radius:8px;">Document Code</th>
-            <th style="width:45%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Title</th>
-            <th style="width:12%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Department</th>
-            <th style="width:8%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Revision</th>
-            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">Status</th>
-            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-top-right-radius:8px;border-bottom-right-radius:8px;">Action</th>
+            <th style="width:15%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;border-top-left-radius:8px;border-bottom-left-radius:8px;">{{ \App\Support\UiLocale::t('labels.doc_code', 'Document Code') }}</th>
+            <th style="width:45%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">{{ \App\Support\UiLocale::t('labels.doc_title', 'Title') }}</th>
+            <th style="width:12%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">{{ \App\Support\UiLocale::t('labels.department', 'Department') }}</th>
+            <th style="width:8%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">{{ \App\Support\UiLocale::t('labels.revision', 'Revision') }}</th>
+            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;">{{ \App\Support\UiLocale::t('labels.status', 'Status') }}</th>
+            <th style="width:10%;padding:14px 12px;font-weight:600;color:#334155;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.05em;text-align:right;border-top-right-radius:8px;border-bottom-right-radius:8px;">{{ \App\Support\UiLocale::t('labels.action', 'Action') }}</th>
           </tr>
         </thead>
 
@@ -237,7 +237,7 @@
                   if ($status === 'approved') $statusColor = '#059669';
                   elseif ($status === 'rejected') $statusColor = '#dc2626';
                 @endphp
-                <span style="color:{{ $statusColor }};font-weight:600;">{{ ucfirst($status) }}</span>
+                <span style="color:{{ $statusColor }};font-weight:600;">{{ \App\Support\UiLocale::status($status, ucfirst($status)) }}</span>
               @else
                 <span style="color:#94a3b8">-</span>
               @endif

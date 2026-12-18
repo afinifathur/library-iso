@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Document;
 use App\Models\DocumentVersion;
+use App\Models\DocumentVersionTranslation;
+use App\Services\DocumentTranslationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 class DocumentVersionController extends Controller
 {
@@ -39,15 +42,19 @@ class DocumentVersionController extends Controller
     public function store(Request $request)
 {
     $request->validate([
-        'document_id'   => ['required','integer','exists:documents,id'],
-        'version_label' => ['nullable','string','max:50'],
-        'file'          => ['required_without:pasted_text','nullable','file','mimes:pdf','max:51200'],
-        'master_file'   => ['nullable','file','mimes:doc,docx,xls,xlsx','max:102400'],
-        'pasted_text'   => ['nullable','string','max:500000'],
-        'action'        => ['nullable','in:draft,submit,publish'],
-        'change_note'   => ['nullable','string','max:2000'],
-        'signed_by'     => ['nullable','string','max:191'],
-        'signed_at'     => ['nullable','date'],
+        'document_id'      => ['required','integer','exists:documents,id'],
+        'version_label'    => ['nullable','string','max:50'],
+        'file'             => ['required_without:pasted_text','nullable','file','mimes:pdf','max:51200'],
+        'master_file'      => ['nullable','file','mimes:doc,docx,xls,xlsx','max:102400'],
+        'pasted_text'      => ['nullable','string','max:500000'],
+        'source_language'  => ['nullable', Rule::in(DocumentVersionTranslation::SOURCE_LANGUAGES)],
+        'translated_title' => ['nullable','string','max:255'],
+        'translated_text'  => ['nullable','string','max:800000'],
+        'translation_review_mode' => ['nullable', Rule::in(['draft', 'pending_review'])],
+        'action'           => ['nullable','in:draft,submit,publish'],
+        'change_note'      => ['nullable','string','max:2000'],
+        'signed_by'        => ['nullable','string','max:191'],
+        'signed_at'        => ['nullable','date'],
     ]);
 
     $document = Document::findOrFail($request->input('document_id'));
@@ -66,6 +73,7 @@ class DocumentVersionController extends Controller
     $file_mime = null;
     $checksum = null;
     $master_path = null;
+    $uploadedPaths = [];
 
     // master file
     if ($request->hasFile('master_file')) {
@@ -76,6 +84,7 @@ class DocumentVersionController extends Controller
 
         try { 
             $disk->put($master_path, file_get_contents($master->getRealPath())); 
+            $uploadedPaths[] = $master_path;
         } catch (\Throwable) { 
             $master_path = null; 
         }
@@ -91,6 +100,7 @@ class DocumentVersionController extends Controller
         try {
             $content = file_get_contents($file->getRealPath());
             $disk->put($pdf_path, $content);
+            $uploadedPaths[] = $pdf_path;
             $file_mime = $file->getClientMimeType() ?: 'application/pdf';
             $checksum = hash('sha256', $content);
         } catch (\Throwable) {
@@ -100,30 +110,53 @@ class DocumentVersionController extends Controller
         }
     }
 
-    // remove previous draft
-    DocumentVersion::where('document_id', $document->id)
-        ->where('created_by', $user->id)
-        ->whereIn('status', ['draft','rejected'])
-        ->delete();
+    $translationService = app(DocumentTranslationService::class);
 
-    // create version
-    $version = DocumentVersion::create([
-        'document_id'   => $document->id,
-        'version_label' => $versionLabel,
-        'status'        => 'draft',
-        'approval_stage'=> 'KABAG',
-        'created_by'    => $user->id ?? null,
-        'file_path'     => $pdf_path,
-        'pdf_path'      => $pdf_path,
-        'master_path'   => $master_path,
-        'file_mime'     => $file_mime,
-        'checksum'      => $checksum,
-        'change_note'   => $request->input('change_note') ?? null,
-        'plain_text'    => $request->input('pasted_text') ? trim($request->input('pasted_text')) : null,
-        'pasted_text'   => $request->input('pasted_text') ? trim($request->input('pasted_text')) : null,
-        'signed_by'     => $request->input('signed_by') ?? null,
-        'signed_at'     => $request->filled('signed_at') ? Carbon::parse($request->input('signed_at')) : null,
-    ]);
+    try {
+        $version = DB::transaction(function () use ($request, $document, $user, $versionLabel, $pdf_path, $master_path, $file_mime, $checksum, $translationService) {
+            // remove previous draft
+            DocumentVersion::where('document_id', $document->id)
+                ->where('created_by', $user->id)
+                ->whereIn('status', ['draft','rejected'])
+                ->delete();
+
+            // create version
+            $version = DocumentVersion::create([
+                'document_id'   => $document->id,
+                'version_label' => $versionLabel,
+                'status'        => 'draft',
+                'approval_stage'=> 'KABAG',
+                'created_by'    => $user->id ?? null,
+                'file_path'     => $pdf_path,
+                'pdf_path'      => $pdf_path,
+                'master_path'   => $master_path,
+                'file_mime'     => $file_mime,
+                'checksum'      => $checksum,
+                'change_note'   => $request->input('change_note') ?? null,
+                'plain_text'    => $request->input('pasted_text') ? trim($request->input('pasted_text')) : null,
+                'pasted_text'   => $request->input('pasted_text') ? trim($request->input('pasted_text')) : null,
+                'signed_by'     => $request->input('signed_by') ?? null,
+                'signed_at'     => $request->filled('signed_at') ? Carbon::parse($request->input('signed_at')) : null,
+            ]);
+
+            $translationService->upsertManualTranslation($document, $version, [
+                'source_language'  => $request->input('source_language', 'id'),
+                'translated_title' => $request->input('translated_title'),
+                'translated_text'  => $request->input('translated_text'),
+                'review_status'    => $request->input('translation_review_mode', 'pending_review'),
+            ]);
+
+            return $version;
+        });
+    } catch (\Throwable $e) {
+        foreach ($uploadedPaths as $path) {
+            try {
+                $disk->delete($path);
+            } catch (\Throwable) {
+            }
+        }
+        throw $e;
+    }
 
     // optional publish
     if ($request->input('action') === 'publish' && $this->userHasAnyRole($user, ['director','admin'])) {
@@ -144,6 +177,7 @@ class DocumentVersionController extends Controller
     public function edit(DocumentVersion $version)
     {
         $document = $version->document;
+        $version->loadMissing('zhTwTranslation');
         return view('versions.edit', compact('version','document'));
     }
 
@@ -156,18 +190,23 @@ class DocumentVersionController extends Controller
     public function update(Request $request, DocumentVersion $version)
     {
         $request->validate([
-            'version_label' => ['required','string','max:50'],
-            'file'          => ['nullable','file','mimes:pdf','max:51200'],
-            'master_file'   => ['nullable','file','mimes:doc,docx,xls,xlsx','max:102400'],
-            'pasted_text'   => ['nullable','string','max:500000'],
-            'change_note'   => ['nullable','string','max:2000'],
-            'signed_by'     => ['nullable','string','max:191'],
-            'signed_at'     => ['nullable','date'],
-            'action'        => ['nullable','in:save,submit'],
+            'version_label'    => ['required','string','max:50'],
+            'file'             => ['nullable','file','mimes:pdf','max:51200'],
+            'master_file'      => ['nullable','file','mimes:doc,docx,xls,xlsx','max:102400'],
+            'pasted_text'      => ['nullable','string','max:500000'],
+            'source_language'  => ['nullable', Rule::in(DocumentVersionTranslation::SOURCE_LANGUAGES)],
+            'translated_title' => ['nullable','string','max:255'],
+            'translated_text'  => ['nullable','string','max:800000'],
+            'translation_review_mode' => ['nullable', Rule::in(['draft', 'pending_review'])],
+            'change_note'      => ['nullable','string','max:2000'],
+            'signed_by'        => ['nullable','string','max:191'],
+            'signed_at'        => ['nullable','date'],
+            'action'           => ['nullable','in:save,submit'],
         ]);
 
         $user = $request->user();
         $disk = $this->getDisk();
+        $uploadedPaths = [];
 
         // decide final version label: coerce to next if user tried to reuse older label
         $preferred = trim($request->input('version_label'));
@@ -184,6 +223,7 @@ class DocumentVersionController extends Controller
             $masterPath = trim($folder . '/master/' . $masterName, '/');
             try {
                 $disk->put($masterPath, file_get_contents($master->getRealPath()));
+                $uploadedPaths[] = $masterPath;
                 $version->master_path = $masterPath;
             } catch (\Throwable) {
                 // ignore write errors
@@ -199,6 +239,7 @@ class DocumentVersionController extends Controller
             try {
                 $content = file_get_contents($file->getRealPath());
                 $disk->put($pdfPath, $content);
+                $uploadedPaths[] = $pdfPath;
                 $version->pdf_path = $pdfPath;
                 $version->file_path = $pdfPath; // backward compatible
                 $version->file_mime = $file->getClientMimeType() ?: 'application/pdf';
@@ -208,18 +249,39 @@ class DocumentVersionController extends Controller
             }
         }
 
-        // metadata
-        $version->version_label = $versionLabel;
-        if ($request->has('change_note')) $version->change_note = $request->input('change_note');
-        if ($request->has('signed_by')) $version->signed_by = $request->input('signed_by');
-        if ($request->has('signed_at')) $version->signed_at = $request->filled('signed_at') ? Carbon::parse($request->input('signed_at')) : null;
-        if ($request->has('pasted_text')) {
-            $t = $request->input('pasted_text') ?: null;
-            $version->plain_text = $t;
-            $version->pasted_text = $t;
-        }
+        try {
+            DB::transaction(function () use ($request, $version, $versionLabel) {
+                // metadata
+                $version->version_label = $versionLabel;
+                if ($request->has('change_note')) $version->change_note = $request->input('change_note');
+                if ($request->has('signed_by')) $version->signed_by = $request->input('signed_by');
+                if ($request->has('signed_at')) $version->signed_at = $request->filled('signed_at') ? Carbon::parse($request->input('signed_at')) : null;
+                if ($request->has('pasted_text')) {
+                    $t = $request->input('pasted_text') ?: null;
+                    $version->plain_text = $t;
+                    $version->pasted_text = $t;
+                }
 
-        $version->save();
+                $version->save();
+
+                if ($request->filled('translated_title') || $request->filled('translated_text')) {
+                    app(DocumentTranslationService::class)->upsertManualTranslation($version->document, $version, [
+                        'source_language'  => $request->input('source_language', 'id'),
+                        'translated_title' => $request->input('translated_title'),
+                        'translated_text'  => $request->input('translated_text'),
+                        'review_status'    => $request->input('translation_review_mode', 'pending_review'),
+                    ]);
+                }
+            });
+        } catch (\Throwable $e) {
+            foreach ($uploadedPaths as $path) {
+                try {
+                    $disk->delete($path);
+                } catch (\Throwable) {
+                }
+            }
+            throw $e;
+        }
 
         // if requested to submit
         if ($request->input('action') === 'submit') {
@@ -281,6 +343,15 @@ class DocumentVersionController extends Controller
             if ($this->hasColumn($version, 'submitted_by')) $version->submitted_by = $user->id;
             if ($this->hasColumn($version, 'submitted_at')) $version->submitted_at = now();
             $version->save();
+
+        if ($request->filled('translated_title') || $request->filled('translated_text')) {
+            app(DocumentTranslationService::class)->upsertManualTranslation($version->document, $version, [
+                'source_language'  => $request->input('source_language', 'id'),
+                'translated_title' => $request->input('translated_title'),
+                'translated_text'  => $request->input('translated_text'),
+                'review_status'    => $request->input('translation_review_mode', 'pending_review'),
+            ]);
+        }
 
             $this->insertApprovalLog($version->id, $user->id, $this->getCurrentRoleName($user), 'submit', 'Submitted to ' . $nextStage);
         });

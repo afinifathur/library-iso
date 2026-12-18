@@ -1,6 +1,6 @@
 @extends('layouts.iso')
 
-@section('title', 'Document Relationship Graph')
+@section('title', \App\Support\UiLocale::t('pages.graph_title', 'Document Relationship Graph'))
 
 @section('content')
 <style>
@@ -96,19 +96,19 @@
     {{-- Header & Compact Toolbar --}}
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:12px;">
       <div>
-        <h2 style="margin:0;font-size:1.3rem;font-weight:700;color:#0f172a;">Document Relationship Graph</h2>
+        <h2 style="margin:0;font-size:1.3rem;font-weight:700;color:#0f172a;">{{ \App\Support\UiLocale::t('pages.graph_title', 'Document Relationship Graph') }}</h2>
         <p style="margin:3px 0 0;font-size:0.84rem;color:#64748b;">
-          Peta ketergantungan antar dokumen QMS ISO 9001:2015. Klik node atau garis untuk inspeksi detail.
+          {{ \App\Support\UiLocale::t('pages.graph_subtitle', 'Peta ketergantungan antar dokumen QMS ISO 9001:2015. Klik node atau garis untuk inspeksi detail.') }}
         </p>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <button type="button" id="btnToggleFilters" class="gv-btn gv-active" onclick="toggleFiltersBar()" title="Toggle Filters">
           <span class="material-symbols-outlined" style="font-size:17px;">filter_list</span>
-          <span class="gv-btn-label">Filters</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.filters', 'Filters') }}</span>
         </button>
         <button type="button" id="btnToggleInspector" class="gv-btn gv-active" onclick="toggleInspector()" title="Show/Hide Inspector">
           <span class="material-symbols-outlined" style="font-size:17px;">dock_to_left</span>
-          <span class="gv-btn-label">Inspector</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.inspector', 'Inspector') }}</span>
         </button>
         <button type="button" class="gv-btn" onclick="zoomGraph(1.2)" title="Zoom In">
           <span class="material-symbols-outlined" style="font-size:17px;">zoom_in</span>
@@ -118,19 +118,19 @@
         </button>
         <button type="button" class="gv-btn" onclick="fitGraph()" title="Fit Screen">
           <span class="material-symbols-outlined" style="font-size:17px;">fit_screen</span>
-          <span class="gv-btn-label">Fit</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.fit', 'Fit') }}</span>
         </button>
         <button type="button" class="gv-btn" onclick="runSelectedLayout()" title="Reset Layout">
           <span class="material-symbols-outlined" style="font-size:17px;">refresh</span>
-          <span class="gv-btn-label">Reset Layout</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.reset_layout', 'Reset Layout') }}</span>
         </button>
         <button type="button" id="btnExpandGraph" class="gv-btn" onclick="toggleExpandedMode()" title="Expand Graph">
           <span class="material-symbols-outlined" style="font-size:17px;">open_in_full</span>
-          <span class="gv-btn-label">Expand</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.expand', 'Expand') }}</span>
         </button>
         <button type="button" id="btnFullscreenGraph" class="gv-btn gv-btn-primary" onclick="toggleFullscreenMode()" title="Full Screen">
           <span class="material-symbols-outlined" style="font-size:17px;">fullscreen</span>
-          <span class="gv-btn-label">Full Screen</span>
+          <span class="gv-btn-label">{{ \App\Support\UiLocale::t('graph.fullscreen', 'Full Screen') }}</span>
         </button>
       </div>
     </div>
@@ -139,48 +139,48 @@
     <div id="gvFilterBar" style="padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:12px;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(160px, 1fr));gap:10px;align-items:end;">
         <div style="grid-column: span 2;">
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Cari Dokumen (Kode / Judul)</label>
-          <input type="text" id="gvSearch" class="gv-input" placeholder="Ketik kode atau judul dokumen...">
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('graph.search_label', 'Cari Dokumen (Kode / Judul)') }}</label>
+          <input type="text" id="gvSearch" class="gv-input" placeholder="{{ \App\Support\UiLocale::t('graph.search_placeholder', 'Ketik kode atau judul dokumen...') }}">
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Departemen</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</label>
           <select id="gvDept" class="gv-select" onchange="loadGraph()">
-            <option value="">-- Semua Departemen --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_departments', '-- Semua Departemen --') }}</option>
             @foreach($departments as $dept)
-              <option value="{{ $dept->code }}">{{ $dept->code }} - {{ $dept->name }}</option>
+              <option value="{{ $dept->code }}">{{ $dept->code }} - {{ \App\Support\UiLocale::department($dept->code, $dept->name) }}</option>
             @endforeach
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Kategori</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.category', 'Kategori') }}</label>
           <select id="gvCat" class="gv-select" onchange="loadGraph()">
-            <option value="">-- Semua Kategori --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_categories', '-- Semua Kategori --') }}</option>
             @foreach($categories as $cat)
-              <option value="{{ $cat->code }}">{{ $cat->code }} - {{ $cat->name }}</option>
+              <option value="{{ $cat->code }}">{{ $cat->code }} - {{ \App\Support\UiLocale::category($cat->code, $cat->name) }}</option>
             @endforeach
-            <option value="none">Tanpa Kategori</option>
+            <option value="none">{{ \App\Support\UiLocale::t('labels.no_category', 'Tanpa Kategori') }}</option>
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Relation Type</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.relation_type', 'Relation Type') }}</label>
           <select id="gvRelType" class="gv-select" onchange="loadGraph()">
-            <option value="">-- Semua Tipe --</option>
-            <option value="references">references</option>
-            <option value="supersedes">supersedes</option>
-            <option value="related">related</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_types', '-- Semua Tipe --') }}</option>
+            <option value="references">{{ \App\Support\UiLocale::relationType('references') }}</option>
+            <option value="supersedes">{{ \App\Support\UiLocale::relationType('supersedes') }}</option>
+            <option value="related">{{ \App\Support\UiLocale::relationType('related') }}</option>
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Semantic Role</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.semantic_role', 'Semantic Role') }}</label>
           <select id="gvSemanticRole" class="gv-select" onchange="loadGraph()">
-            <option value="">-- Semua Semantic Role --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_semantic_roles', '-- Semua Semantic Role --') }}</option>
             @foreach($semanticRoles as $sr)
-              <option value="{{ $sr['value'] }}">{{ $sr['label'] }}</option>
+              <option value="{{ $sr['value'] }}">{{ \App\Support\UiLocale::semanticRole($sr['value'], $sr['label']) }}</option>
             @endforeach
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Layout</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('graph.layout', 'Layout') }}</label>
           <select id="gvLayout" class="gv-select" onchange="runSelectedLayout()">
             <option value="cose" selected>Force-Directed (COSE)</option>
             <option value="concentric">Concentric (By Degree)</option>
@@ -189,7 +189,7 @@
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Layout Spacing</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('graph.layout_spacing', 'Layout Spacing') }}</label>
           <select id="gvSpacing" class="gv-select" onchange="runSelectedLayout()">
             <option value="compact">Compact</option>
             <option value="normal" selected>Normal</option>
@@ -197,18 +197,18 @@
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Focus Depth</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('graph.focus_depth', 'Focus Depth') }}</label>
           <select id="gvDepth" class="gv-select" onchange="onDepthChange()">
             <option value="1" selected>Depth 1 (Tetangga Langsung)</option>
             <option value="2">Depth 2 (2-Hop)</option>
           </select>
         </div>
         <div>
-          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">Focus Direction</label>
+          <label style="display:block;font-size:0.74rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('graph.focus_direction', 'Focus Direction') }}</label>
           <select id="gvDirection" class="gv-select" onchange="onDepthChange()">
-            <option value="both" selected>Incoming + Outgoing</option>
-            <option value="incoming">Incoming Only</option>
-            <option value="outgoing">Outgoing Only</option>
+            <option value="both" selected>{{ \App\Support\UiLocale::t('graph.both_directions', 'Incoming + Outgoing') }}</option>
+            <option value="incoming">{{ \App\Support\UiLocale::t('graph.incoming_only', 'Incoming Only') }}</option>
+            <option value="outgoing">{{ \App\Support\UiLocale::t('graph.outgoing_only', 'Outgoing Only') }}</option>
           </select>
         </div>
       </div>
@@ -216,26 +216,26 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;">
         <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:0.82rem;color:#334155;">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
-            <input type="checkbox" id="gvOfficial" checked onchange="loadGraph()"> Official Relationships
+            <input type="checkbox" id="gvOfficial" checked onchange="loadGraph()"> {{ \App\Support\UiLocale::t('graph.official_toggle', 'Official Relationships') }}
           </label>
           @if($canViewProposals)
             <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#b45309;">
-              <input type="checkbox" id="gvPending" onchange="loadGraph()"> Pending Proposals
+              <input type="checkbox" id="gvPending" onchange="loadGraph()"> {{ \App\Support\UiLocale::t('graph.pending_toggle', 'Pending Proposals') }}
             </label>
           @endif
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
-            <input type="checkbox" id="gvIsolated" checked onchange="loadGraph()"> Include Isolated Nodes
+            <input type="checkbox" id="gvIsolated" checked onchange="loadGraph()"> {{ \App\Support\UiLocale::t('graph.isolated_toggle', 'Include Isolated Nodes') }}
           </label>
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f766e;">
-            <input type="checkbox" id="gvHierarchyOnly" onchange="loadGraph()"> Hierarchy Only
+            <input type="checkbox" id="gvHierarchyOnly" onchange="loadGraph()"> {{ \App\Support\UiLocale::t('graph.hierarchy_toggle', 'Hierarchy Only') }}
           </label>
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
-            <input type="checkbox" id="gvLabels" checked onchange="toggleNodeLabels()"> Show Node Labels
+            <input type="checkbox" id="gvLabels" checked onchange="toggleNodeLabels()"> {{ \App\Support\UiLocale::t('graph.labels_toggle', 'Show Node Labels') }}
           </label>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
           <span id="gvFocusBadge" style="display:none;background:#dbeafe;color:#1e40af;padding:4px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;"></span>
-          <button type="button" class="gv-btn" onclick="resetAllFilters()">Reset Filters</button>
+          <button type="button" class="gv-btn" onclick="resetAllFilters()">{{ \App\Support\UiLocale::t('graph.reset_filters', 'Reset Filters') }}</button>
         </div>
       </div>
     </div>
@@ -244,7 +244,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;padding:10px 14px;background:#f1f5f9;border-radius:10px;font-size:0.8rem;color:#334155;">
       <div id="gvMetaStats" style="font-weight:600;">Memuat statistik graf...</div>
       <div style="color:#475569;">
-        <strong>Isolated Nodes:</strong> Dokumen tanpa hubungan resmi yang tercatat. Status ini tidak berarti dokumen tidak diperlukan atau tidak sesuai ISO.
+        <strong>{{ \App\Support\UiLocale::t('graph.legend_isolated', 'Isolated Nodes') }}:</strong> {{ \App\Support\UiLocale::t('graph.isolated_note', 'Dokumen tanpa hubungan resmi yang tercatat. Status ini tidak berarti dokumen tidak diperlukan atau tidak sesuai ISO.') }}
       </div>
     </div>
 
@@ -258,16 +258,16 @@
       <span><span class="gv-legend-dot" style="background:#059669;"></span>IK</span>
       <span><span class="gv-legend-dot" style="background:#0891b2;"></span>UT</span>
       <span><span class="gv-legend-dot" style="background:#475569;"></span>FR/DP/DE</span>
-      <span><span class="gv-legend-dot" style="background:#cbd5e1;border:1px solid #64748b;"></span>Isolated</span>
-      <span style="margin-left:8px;color:#0f766e;"><strong>━━▶</strong> Hierarchy</span>
-      <span style="color:#1d4ed8;"><strong>━━▶</strong> Usage / Reference</span>
-      <span style="color:#0284c7;"><strong>━━▶</strong> Responsibility / Support</span>
-      <span style="color:#9333ea;"><strong>━━▶</strong> External / Standard</span>
-      <span style="color:#64748b;"><strong>- - ▶</strong> Horizontal</span>
+      <span><span class="gv-legend-dot" style="background:#cbd5e1;border:1px solid #64748b;"></span>{{ \App\Support\UiLocale::t('graph.legend_isolated', 'Isolated') }}</span>
+      <span style="margin-left:8px;color:#0f766e;"><strong>━━▶</strong> {{ \App\Support\UiLocale::t('graph.legend_hierarchy', 'Hierarchy') }}</span>
+      <span style="color:#1d4ed8;"><strong>━━▶</strong> {{ \App\Support\UiLocale::t('graph.legend_usage', 'Usage / Reference') }}</span>
+      <span style="color:#0284c7;"><strong>━━▶</strong> {{ \App\Support\UiLocale::t('graph.legend_resp', 'Responsibility / Support') }}</span>
+      <span style="color:#9333ea;"><strong>━━▶</strong> {{ \App\Support\UiLocale::t('graph.legend_external', 'External / Standard') }}</span>
+      <span style="color:#64748b;"><strong>- - ▶</strong> {{ \App\Support\UiLocale::t('graph.legend_horizontal', 'Horizontal') }}</span>
       <span style="color:#059669;"><strong>●</strong> Incoming Highlight</span>
       <span style="color:#2563eb;"><strong>●</strong> Outgoing Highlight</span>
       @if($canViewProposals)
-        <span style="color:#d97706;"><strong>- - ▶</strong> Pending Proposal</span>
+        <span style="color:#d97706;"><strong>- - ▶</strong> {{ \App\Support\UiLocale::t('graph.legend_pending', 'Pending Proposal') }}</span>
       @endif
     </div>
 
@@ -829,6 +829,27 @@ function renderGraph(payload) {
   });
 }
 
+const gvI18n = {{ \Illuminate\Support\Js::from([
+  'nodeTitle'       => \App\Support\UiLocale::t('graph.node_title', 'Document Node'),
+  'department'      => \App\Support\UiLocale::t('labels.department', 'Department'),
+  'category'        => \App\Support\UiLocale::t('labels.category', 'Category'),
+  'activeVersion'   => \App\Support\UiLocale::t('labels.active_version', 'Active Version'),
+  'resetFullGraph'  => \App\Support\UiLocale::t('graph.reset_full_graph', 'Reset to Full Graph'),
+  'openDocDetail'   => \App\Support\UiLocale::t('graph.open_doc_detail', 'Buka Detail Dokumen ↗'),
+  'officialRelTitle'=> \App\Support\UiLocale::t('graph.official_rel_title', 'Official Relationship'),
+  'pendingPropTitle'=> \App\Support\UiLocale::t('graph.pending_prop_title', 'Pending Proposal'),
+  'type'            => \App\Support\UiLocale::t('labels.relation_type', 'Type'),
+  'semanticRole'    => \App\Support\UiLocale::t('labels.semantic_role', 'Semantic Role'),
+  'unassigned'      => \App\Support\UiLocale::t('graph.unassigned', 'Unassigned'),
+  'origin'          => \App\Support\UiLocale::t('labels.origin', 'Origin'),
+  'status'          => \App\Support\UiLocale::t('labels.status', 'Status'),
+  'approvedBy'      => \App\Support\UiLocale::t('labels.approved_by', 'Approved By'),
+  'rationale'       => \App\Support\UiLocale::t('labels.rationale', 'Rationale'),
+  'confidence'      => \App\Support\UiLocale::t('labels.confidence', 'Confidence'),
+  'evidence'        => \App\Support\UiLocale::t('labels.evidence', 'Evidence'),
+  'openWorkspace'   => \App\Support\UiLocale::t('graph.open_in_workspace', 'Buka di Review Workspace ↗'),
+]) }};
+
 async function loadNodeInspector(docId) {
   toggleInspector(true);
   const body = document.getElementById('gvInspectorBody');
@@ -838,13 +859,13 @@ async function loadNodeInspector(docId) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
     body.innerHTML = `
-      <div style="font-size:0.74rem;font-weight:700;color:#64748b;text-transform:uppercase;">Document Node</div>
+      <div style="font-size:0.74rem;font-weight:700;color:#64748b;text-transform:uppercase;">${escapeHtml(gvI18n.nodeTitle)}</div>
       <div style="font-size:1.05rem;font-weight:700;color:#0f172a;margin:4px 0;">${escapeHtml(d.doc_code)}</div>
       <div style="color:#334155;margin-bottom:10px;">${escapeHtml(d.title)}</div>
       <div style="font-size:0.8rem;line-height:1.6;margin-bottom:12px;">
-        <div><strong>Department:</strong> ${escapeHtml(d.department_code)} (${escapeHtml(d.department_name)})</div>
-        <div><strong>Category:</strong> ${escapeHtml(d.category_code)} (${escapeHtml(d.category_name)})</div>
-        <div><strong>Active Version:</strong> ${d.active_version ? `${escapeHtml(d.active_version.version_label)} (${escapeHtml(d.active_version.status)})` : 'NO_VERSION'}</div>
+        <div><strong>${escapeHtml(gvI18n.department)}:</strong> ${escapeHtml(d.department_code)} (${escapeHtml(d.department_name)})</div>
+        <div><strong>${escapeHtml(gvI18n.category)}:</strong> ${escapeHtml(d.category_code)} (${escapeHtml(d.category_name)})</div>
+        <div><strong>${escapeHtml(gvI18n.activeVersion)}:</strong> ${d.active_version ? `${escapeHtml(d.active_version.version_label)} (${escapeHtml(d.active_version.status)})` : 'NO_VERSION'}</div>
         <div><strong>Official Outgoing:</strong> ${d.outgoing_official_count} | <strong>Incoming:</strong> ${d.incoming_official_count}</div>
         ${canViewProposals ? `<div><strong>Pending Outgoing:</strong> ${d.outgoing_pending_count ?? 0} | <strong>Incoming:</strong> ${d.incoming_pending_count ?? 0}</div>` : ''}
       </div>
@@ -869,10 +890,10 @@ async function loadNodeInspector(docId) {
           </button>
         </div>
         <button type="button" class="gv-btn" style="justify-content:center;" onclick="clearFocus(event)">
-          Reset to Full Graph
+          ${escapeHtml(gvI18n.resetFullGraph)}
         </button>
         <a href="${d.detail_url}" class="gv-btn" style="justify-content:center;text-decoration:none;">
-          Buka Detail Dokumen ↗
+          ${escapeHtml(gvI18n.openDocDetail)}
         </a>
       </div>
     `;
@@ -892,7 +913,7 @@ async function loadEdgeInspector(kind, id) {
     const isOff = e.edge_kind === 'official';
     body.innerHTML = `
       <div style="font-size:0.74rem;font-weight:700;color:${isOff ? '#166534' : '#b45309'};text-transform:uppercase;">
-        ${isOff ? 'Official Relationship' : 'Pending Proposal'}
+        ${escapeHtml(isOff ? gvI18n.officialRelTitle : gvI18n.pendingPropTitle)}
       </div>
       <div style="font-weight:700;color:#0f172a;margin:6px 0;">
         <a href="${e.source.detail_url}" style="color:#1d4ed8;text-decoration:none;">${escapeHtml(e.source.doc_code)}</a>
@@ -900,19 +921,19 @@ async function loadEdgeInspector(kind, id) {
         <a href="${e.target.detail_url}" style="color:#1d4ed8;text-decoration:none;">${escapeHtml(e.target.doc_code)}</a>
       </div>
       <div style="font-size:0.8rem;line-height:1.6;">
-        <div><strong>Type:</strong> ${escapeHtml(isOff ? e.relation_type : e.proposed_relation_type)}</div>
-        <div><strong>Semantic Role:</strong> ${e.semantic_role_label ? `<span style="font-weight:600;color:#0f766e;">${escapeHtml(e.semantic_role_label)}</span>` : '<span style="color:#64748b;">Unassigned</span>'}</div>
+        <div><strong>${escapeHtml(gvI18n.type)}:</strong> ${escapeHtml(isOff ? e.relation_type : e.proposed_relation_type)}</div>
+        <div><strong>${escapeHtml(gvI18n.semanticRole)}:</strong> ${e.semantic_role_label ? `<span style="font-weight:600;color:#0f766e;">${escapeHtml(e.semantic_role_label)}</span>` : `<span style="color:#64748b;">${escapeHtml(gvI18n.unassigned)}</span>`}</div>
         ${e.semantic_role_description ? `<div style="font-size:0.75rem;color:#475569;margin:2px 0 4px 0;">${escapeHtml(e.semantic_role_description)}</div>` : ''}
-        <div><strong>Origin:</strong> ${escapeHtml(e.origin)}</div>
-        <div><strong>Status:</strong> ${escapeHtml(e.status)}</div>
+        <div><strong>${escapeHtml(gvI18n.origin)}:</strong> ${escapeHtml(e.origin)}</div>
+        <div><strong>${escapeHtml(gvI18n.status)}:</strong> ${escapeHtml(e.status)}</div>
         ${isOff ? `
-          <div><strong>Approved By:</strong> ${escapeHtml(e.approved_by ?? '-')} (${escapeHtml(e.approved_at ?? '-')})</div>
-          <div><strong>Rationale:</strong> ${escapeHtml(e.rationale ?? '-')}</div>
+          <div><strong>${escapeHtml(gvI18n.approvedBy)}:</strong> ${escapeHtml(e.approved_by ?? '-')} (${escapeHtml(e.approved_at ?? '-')})</div>
+          <div><strong>${escapeHtml(gvI18n.rationale)}:</strong> ${escapeHtml(e.rationale ?? '-')}</div>
         ` : `
-          <div><strong>Confidence:</strong> ${e.confidence ?? '-'}</div>
-          <div><strong>Evidence:</strong> ${escapeHtml(e.evidence ?? '-')}</div>
-          <div><strong>Rationale:</strong> ${escapeHtml(e.rationale ?? '-')}</div>
-          ${e.review_url ? `<div style="margin-top:10px;"><a href="${e.review_url}" class="gv-btn gv-btn-primary" style="justify-content:center;text-decoration:none;">Buka di Review Workspace ↗</a></div>` : ''}
+          <div><strong>${escapeHtml(gvI18n.confidence)}:</strong> ${e.confidence ?? '-'}</div>
+          <div><strong>${escapeHtml(gvI18n.evidence)}:</strong> ${escapeHtml(e.evidence ?? '-')}</div>
+          <div><strong>${escapeHtml(gvI18n.rationale)}:</strong> ${escapeHtml(e.rationale ?? '-')}</div>
+          ${e.review_url ? `<div style="margin-top:10px;"><a href="${e.review_url}" class="gv-btn gv-btn-primary" style="justify-content:center;text-decoration:none;">${escapeHtml(gvI18n.openWorkspace)}</a></div>` : ''}
         `}
       </div>
     `;

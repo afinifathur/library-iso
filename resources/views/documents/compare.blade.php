@@ -526,29 +526,29 @@
         <div class="compare-header-left">
             <a href="{{ route('documents.show', $doc->id) }}" class="back-link">
                 <span class="material-symbols-outlined">arrow_back</span>
-                Kembali ke Detail Dokumen
+                {{ \App\Support\UiLocale::t('labels.back_to_document', 'Kembali ke Detail Dokumen') }}
             </a>
-            <h1 class="compare-title">Compare Versions</h1>
-            <p class="compare-subtitle">Review document revisions before approval.</p>
+            <h1 class="compare-title">{{ \App\Support\UiLocale::t('compare.title', 'Compare Versions') }}</h1>
+            <p class="compare-subtitle">{{ \App\Support\UiLocale::t('compare.subtitle', 'Review document revisions before approval.') }}</p>
         </div>
         
         <div class="compare-header-right">
             <div class="doc-info-card">
                 <div class="doc-info-row">
-                    <span class="doc-info-label">Kode Dokumen</span>
+                    <span class="doc-info-label">{{ \App\Support\UiLocale::t('labels.doc_code', 'Kode Dokumen') }}</span>
                     <span class="doc-info-value code-badge">{{ $doc->doc_code ?? '-' }}</span>
                 </div>
                 <div class="doc-info-row">
-                    <span class="doc-info-label">Departemen</span>
-                    <span class="doc-info-value">{{ $doc->department->name ?? '-' }}</span>
+                    <span class="doc-info-label">{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</span>
+                    <span class="doc-info-value">{{ $doc->department ? \App\Support\UiLocale::department($doc->department->code, $doc->department->name) : '-' }}</span>
                 </div>
                 <div class="doc-info-row">
-                    <span class="doc-info-label">Kategori</span>
-                    <span class="doc-info-value">{{ is_object($doc->category) ? $doc->category->name : ($doc->category ?? '-') }}</span>
+                    <span class="doc-info-label">{{ \App\Support\UiLocale::t('labels.category', 'Kategori') }}</span>
+                    <span class="doc-info-value">{{ is_object($doc->category) ? \App\Support\UiLocale::category($doc->category->code, $doc->category->name) : \App\Support\UiLocale::category($doc->category, $doc->category ?? '-') }}</span>
                 </div>
                 <div class="doc-info-row">
-                    <span class="doc-info-label">Total Versi</span>
-                    <span class="doc-info-value font-semibold">{{ $versions->count() }} Versi</span>
+                    <span class="doc-info-label">{{ \App\Support\UiLocale::t('labels.total_versions', 'Total Versi') }}</span>
+                    <span class="doc-info-value font-semibold">{{ $versions->count() }}</span>
                 </div>
             </div>
         </div>
@@ -556,10 +556,10 @@
 
     <!-- Dropdown Selector Card -->
     <div class="compare-selector-card">
-        <h2 class="section-title">Pilih Versi Perbandingan</h2>
+        <h2 class="section-title">{{ \App\Support\UiLocale::t('compare.select_versions', 'Pilih Versi Perbandingan') }}</h2>
         <form id="compareForm" action="{{ route('documents.compare', $doc->id) }}" method="get" class="selector-form">
             <div class="selector-field">
-                <label for="v1" class="field-label">Base Version (Versi Lebih Lama)</label>
+                <label for="v1" class="field-label">{{ \App\Support\UiLocale::t('compare.left_version', 'Base Version (Versi Lebih Lama)') }}</label>
                 <div class="select-wrapper">
                     <select id="v1" name="v1" class="modern-select">
                         <option value="">-- Pilih Base (Lebih Lama) --</option>

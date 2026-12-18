@@ -57,15 +57,15 @@
     {{-- Header --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
       <div>
-        <h2 style="margin:0;font-size:1.35rem;font-weight:700;color:#0f172a;">Relationship Review Workspace</h2>
+        <h2 style="margin:0;font-size:1.35rem;font-weight:700;color:#0f172a;">{{ \App\Support\UiLocale::t('pages.proposals_title', 'Relationship Review Workspace') }}</h2>
         <p style="margin:4px 0 0;font-size:0.86rem;color:#64748b;">
-          Validasi usulan hubungan antar dokumen ISO/QMS sebelum masuk ke struktur resmi <code>document_relations</code>.
+          {{ \App\Support\UiLocale::t('pages.proposals_subtitle', 'Validasi usulan hubungan antar dokumen ISO/QMS sebelum masuk ke struktur resmi document_relations.') }}
         </p>
       </div>
       @if($canCreateProposal)
         <button type="button" onclick="openManualModal()" style="display:inline-flex;align-items:center;gap:6px;padding:9px 18px;background:#1d4ed8;color:#fff;border:none;border-radius:999px;font-weight:600;font-size:0.86rem;cursor:pointer;">
           <span class="material-symbols-outlined" style="font-size:18px;">add_link</span>
-          Create Manual Proposal
+          {{ \App\Support\UiLocale::t('labels.create_manual_proposal', 'Create Manual Proposal') }}
         </button>
       @endif
     </div>
@@ -73,23 +73,23 @@
     {{-- Summary Cards --}}
     <div class="summary-grid">
       <div class="summary-card" style="border-color:#fde68a;background:#fffbeb;">
-        <div class="summary-label" style="color:#92400e;">Pending Review</div>
+        <div class="summary-label" style="color:#92400e;">{{ \App\Support\UiLocale::t('labels.pending_review', 'Pending Review') }}</div>
         <div class="summary-value" style="color:#b45309;">{{ number_format($summary['pending_review']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#fed7aa;background:#fff7ed;">
-        <div class="summary-label" style="color:#9a3412;">Clarification Needed</div>
+        <div class="summary-label" style="color:#9a3412;">{{ \App\Support\UiLocale::t('labels.clarification_needed', 'Clarification Needed') }}</div>
         <div class="summary-value" style="color:#c2410c;">{{ number_format($summary['clarification_needed']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#bbf7d0;background:#f0fdf4;">
-        <div class="summary-label" style="color:#166534;">Approved Proposals</div>
+        <div class="summary-label" style="color:#166534;">{{ \App\Support\UiLocale::t('labels.approved_proposals', 'Approved Proposals') }}</div>
         <div class="summary-value" style="color:#15803d;">{{ number_format($summary['approved']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#fecaca;background:#fef2f2;">
-        <div class="summary-label" style="color:#991b1b;">Rejected</div>
+        <div class="summary-label" style="color:#991b1b;">{{ \App\Support\UiLocale::t('labels.rejected_proposals', 'Rejected') }}</div>
         <div class="summary-value" style="color:#b91c1c;">{{ number_format($summary['rejected']) }}</div>
       </div>
       <div class="summary-card" style="border-color:#bfdbfe;background:#eff6ff;">
-        <div class="summary-label" style="color:#1e40af;">Official Active Relations</div>
+        <div class="summary-label" style="color:#1e40af;">{{ \App\Support\UiLocale::t('labels.official_active_rels', 'Official Active Relations') }}</div>
         <div class="summary-value" style="color:#1d4ed8;">{{ number_format($summary['official_active']) }}</div>
       </div>
     </div>
@@ -98,63 +98,63 @@
     <form method="get" action="{{ route('relations.proposals.index') }}" style="margin-bottom:20px;padding:16px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;align-items:end;">
         <div class="rw-search-col" style="min-width:0;">
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Cari Source / Target (Kode atau Judul)</label>
-          <input type="text" name="search" class="rw-input" placeholder="Contoh: PJM.GUD-BHN.01 atau Kalibrasi..." value="{{ $filters['search'] ?? '' }}">
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('proposals.search_label', 'Cari Source / Target (Kode atau Judul)') }}</label>
+          <input type="text" name="search" class="rw-input" placeholder="{{ \App\Support\UiLocale::t('proposals.search_placeholder', 'Contoh: PJM.GUD-BHN.01 atau Kalibrasi...') }}" value="{{ $filters['search'] ?? '' }}">
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Relation Type</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.relation_type', 'Relation Type') }}</label>
           <select name="relation_type" class="rw-select">
-            <option value="">-- Semua Tipe --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_types', '-- Semua Tipe --') }}</option>
             @foreach(['references', 'supersedes', 'related'] as $rt)
-              <option value="{{ $rt }}" {{ ($filters['relation_type'] ?? '') === $rt ? 'selected' : '' }}>{{ ucfirst($rt) }}</option>
+              <option value="{{ $rt }}" {{ ($filters['relation_type'] ?? '') === $rt ? 'selected' : '' }}>{{ \App\Support\UiLocale::relationType($rt) }}</option>
             @endforeach
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Semantic Role</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.semantic_role', 'Semantic Role') }}</label>
           <select name="semantic_role" class="rw-select">
-            <option value="">-- Semua Semantic Role --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_semantic_roles', '-- Semua Semantic Role --') }}</option>
             @foreach($semanticRoles as $sr)
-              <option value="{{ $sr['value'] }}" {{ ($filters['semantic_role'] ?? '') === $sr['value'] ? 'selected' : '' }}>{{ $sr['label'] }}</option>
+              <option value="{{ $sr['value'] }}" {{ ($filters['semantic_role'] ?? '') === $sr['value'] ? 'selected' : '' }}>{{ \App\Support\UiLocale::semanticRole($sr['value'], $sr['label']) }}</option>
             @endforeach
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Origin</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.origin', 'Origin') }}</label>
           <select name="origin" class="rw-select">
-            <option value="">-- Semua Origin --</option>
-            <option value="legacy_import" {{ ($filters['origin'] ?? '') === 'legacy_import' ? 'selected' : '' }}>Legacy Import</option>
-            <option value="ai_suggested" {{ ($filters['origin'] ?? '') === 'ai_suggested' ? 'selected' : '' }}>AI Suggested</option>
-            <option value="manual" {{ ($filters['origin'] ?? '') === 'manual' ? 'selected' : '' }}>Manual</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_origins', '-- Semua Origin --') }}</option>
+            <option value="legacy_import" {{ ($filters['origin'] ?? '') === 'legacy_import' ? 'selected' : '' }}>{{ \App\Support\UiLocale::origin('legacy_import') }}</option>
+            <option value="ai_suggested" {{ ($filters['origin'] ?? '') === 'ai_suggested' ? 'selected' : '' }}>{{ \App\Support\UiLocale::origin('ai_suggested') }}</option>
+            <option value="manual" {{ ($filters['origin'] ?? '') === 'manual' ? 'selected' : '' }}>{{ \App\Support\UiLocale::origin('manual') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Departemen</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</label>
           <select name="department" class="rw-select">
-            <option value="">-- Semua Departemen --</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_departments', '-- Semua Departemen --') }}</option>
             @foreach($departments as $dept)
-              <option value="{{ $dept->code }}" {{ ($filters['department'] ?? '') === $dept->code ? 'selected' : '' }}>{{ $dept->code }} - {{ $dept->name }}</option>
+              <option value="{{ $dept->code }}" {{ ($filters['department'] ?? '') === $dept->code ? 'selected' : '' }}>{{ $dept->code }} - {{ \App\Support\UiLocale::department($dept->code, $dept->name) }}</option>
             @endforeach
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Status Proposal</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('proposals.proposal_status', 'Status Proposal') }}</label>
           <select name="status" class="rw-select">
-            <option value="">-- Semua Status --</option>
-            <option value="pending_review" {{ ($filters['status'] ?? '') === 'pending_review' ? 'selected' : '' }}>Pending Review</option>
-            <option value="clarification_needed" {{ ($filters['status'] ?? '') === 'clarification_needed' ? 'selected' : '' }}>Clarification Needed</option>
-            <option value="approved" {{ ($filters['status'] ?? '') === 'approved' ? 'selected' : '' }}>Approved</option>
-            <option value="rejected" {{ ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' }}>Rejected</option>
+            <option value="">{{ \App\Support\UiLocale::t('labels.all_statuses', '-- Semua Status --') }}</option>
+            <option value="pending_review" {{ ($filters['status'] ?? '') === 'pending_review' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('pending_review', 'Pending Review') }}</option>
+            <option value="clarification_needed" {{ ($filters['status'] ?? '') === 'clarification_needed' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('clarification_needed', 'Clarification Needed') }}</option>
+            <option value="approved" {{ ($filters['status'] ?? '') === 'approved' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('approved', 'Approved') }}</option>
+            <option value="rejected" {{ ($filters['status'] ?? '') === 'rejected' ? 'selected' : '' }}>{{ \App\Support\UiLocale::status('rejected', 'Rejected') }}</option>
           </select>
         </div>
 
         <div>
-          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Per Halaman</label>
+          <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">{{ \App\Support\UiLocale::t('labels.per_page', 'Per Halaman') }}</label>
           <select name="per_page" class="rw-select">
             @foreach([25, 50, 100] as $pp)
               <option value="{{ $pp }}" {{ (int)($filters['per_page'] ?? 25) === $pp ? 'selected' : '' }}>{{ $pp }}</option>
@@ -174,14 +174,14 @@
       <table style="width:100%;border-collapse:collapse;min-width:1040px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #e2e8f0;background:#f8fafc;">
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Source Document</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Target Document</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Type</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Origin</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Conf.</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Status</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">Proposed</th>
-            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;text-align:right;">Action</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.source_document', 'Source Document') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.target_document', 'Target Document') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.relation_type', 'Type') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.origin', 'Origin') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.confidence', 'Conf.') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.status', 'Status') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;">{{ \App\Support\UiLocale::t('labels.proposed_date', 'Proposed') }}</th>
+            <th style="padding:12px;font-size:0.76rem;font-weight:700;color:#334155;text-transform:uppercase;text-align:right;">{{ \App\Support\UiLocale::t('labels.action', 'Action') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -214,19 +214,19 @@
                 </div>
               </td>
               <td style="padding:10px 12px;">
-                <span class="badge-pill" style="background:#eef2ff;color:#3730a3;">{{ $p->proposed_relation_type }}</span>
+                <span class="badge-pill" style="background:#eef2ff;color:#3730a3;">{{ \App\Support\UiLocale::relationType($p->proposed_relation_type) }}</span>
                 @if($p->semantic_role)
                   <div style="margin-top:4px;">
-                    <span class="badge-pill" style="background:#f0fdfa;color:#0f766e;">{{ $p->semantic_role->label() }}</span>
+                    <span class="badge-pill" style="background:#f0fdfa;color:#0f766e;">{{ \App\Support\UiLocale::semanticRole($p->semantic_role->value, $p->semantic_role->label()) }}</span>
                   </div>
                 @endif
               </td>
-              <td style="padding:10px 12px;font-size:0.82rem;color:#475569;">{{ $p->origin }}</td>
+              <td style="padding:10px 12px;font-size:0.82rem;color:#475569;">{{ \App\Support\UiLocale::origin($p->origin) }}</td>
               <td style="padding:10px 12px;font-size:0.84rem;font-weight:600;color:#334155;">
                 {{ $p->confidence !== null ? number_format((float)$p->confidence, 2) : '-' }}
               </td>
               <td style="padding:10px 12px;">
-                <span class="badge-pill" style="background:{{ $statusBadge['bg'] }};color:{{ $statusBadge['fg'] }};">{{ $statusBadge['label'] }}</span>
+                <span class="badge-pill" style="background:{{ $statusBadge['bg'] }};color:{{ $statusBadge['fg'] }};">{{ \App\Support\UiLocale::status($p->status, $statusBadge['label']) }}</span>
               </td>
               <td style="padding:10px 12px;font-size:0.8rem;color:#64748b;white-space:nowrap;">
                 {{ $p->created_at?->format('d M Y') ?? '-' }}
@@ -541,27 +541,41 @@ function renderDrawer(d) {
   `;
 }
 
+const rwI18n = {{ \Illuminate\Support\Js::from([
+  'sourceDoc'       => \App\Support\UiLocale::t('labels.source_document', 'Source Document'),
+  'targetDoc'       => \App\Support\UiLocale::t('labels.target_document', 'Target Document'),
+  'semanticRole'    => \App\Support\UiLocale::t('labels.semantic_role', 'Semantic Role'),
+  'unassigned'      => \App\Support\UiLocale::t('graph.unassigned', 'Unassigned'),
+  'origEvidence'    => \App\Support\UiLocale::t('proposals.original_evidence', 'Original Evidence'),
+  'origRationale'   => \App\Support\UiLocale::t('proposals.original_rationale', 'Original Rationale'),
+  'reviewHistory'   => \App\Support\UiLocale::t('proposals.review_history', 'Review History (Provenance & audit_logs)'),
+  'noteRequired'    => \App\Support\UiLocale::t('proposals.note_required', 'Catatan Wajib'),
+  'confirmApprove'  => \App\Support\UiLocale::t('proposals.confirm_approve', 'Setujui Hubungan Resmi?'),
+  'confirmYes'      => \App\Support\UiLocale::t('alerts.confirm_yes', 'Ya, Approve'),
+  'confirmCancel'   => \App\Support\UiLocale::t('alerts.confirm_cancel', 'Batal'),
+]) }};
+
 function submitApprove(originalType) {
   const finalType = document.getElementById('finalTypeSelect').value;
   const note = document.getElementById('approveNote').value.trim();
   if (finalType !== originalType && !note) {
-    Swal.fire({ icon: 'warning', title: 'Catatan Wajib', text: 'Isi Review Note ketika mengubah relationship type.' });
+    Swal.fire({ icon: 'warning', title: rwI18n.noteRequired, text: 'Isi Review Note ketika mengubah relationship type.' });
     return;
   }
   Swal.fire({
     icon: 'question',
-    title: 'Setujui Hubungan Resmi?',
+    title: rwI18n.confirmApprove,
     text: finalType !== originalType ? `Tipe diubah dari ${originalType} menjadi ${finalType}.` : `Tipe hubungan: ${finalType}.`,
     showCancelButton: true,
-    confirmButtonText: 'Ya, Approve',
-    cancelButtonText: 'Batal'
+    confirmButtonText: rwI18n.confirmYes,
+    cancelButtonText: rwI18n.confirmCancel
   }).then(r => { if (r.isConfirmed) document.getElementById('approveForm').submit(); });
 }
 
 function confirmAction(formId, noteId, titleText) {
   const note = document.getElementById(noteId).value.trim();
   if (!note) {
-    Swal.fire({ icon: 'warning', title: 'Catatan Wajib', text: 'Harap isi catatan / alasan terlebih dahulu.' });
+    Swal.fire({ icon: 'warning', title: rwI18n.noteRequired, text: 'Harap isi catatan / alasan terlebih dahulu.' });
     return;
   }
   Swal.fire({

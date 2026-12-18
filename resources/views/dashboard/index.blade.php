@@ -1,13 +1,13 @@
 <!-- resources/views/dashboard/index.blade.php -->
 @extends('layouts.iso')
 
-@section('title', 'Dashboard')
+@section('title', \App\Support\UiLocale::t('nav.dashboard', 'Dashboard'))
 
 @section('content')
 <div class="dashboard-container">
   <div class="dashboard-header" style="display:flex; justify-content:flex-end; margin-bottom:16px;">
     <div>
-      <a class="btn btn-primary" href="{{ route('documents.create') }}"><span class="material-symbols-outlined" style="font-size:18px;">add</span> New Document</a>
+      <a class="btn btn-primary" href="{{ route('documents.create') }}"><span class="material-symbols-outlined" style="font-size:18px;">add</span> {{ \App\Support\UiLocale::t('dashboard.new_document', 'New Document') }}</a>
     </div>
   </div>
 
@@ -17,11 +17,11 @@
     <div class="exec-card card-draft">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-draft">description</span>
-        <span class="exec-card-title">Draft</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::status('draft', 'Draft') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($draftCount) }}</span>
-        <span class="exec-card-unit">Documents</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.documents_unit', 'Documents') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -34,11 +34,11 @@
     <div class="exec-card card-waiting-mr">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-waiting-mr">hourglass_empty</span>
-        <span class="exec-card-title">Waiting MR</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::t('dashboard.waiting_mr', 'Waiting MR') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($waitingMrCount) }}</span>
-        <span class="exec-card-unit">In Approval</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.in_approval_unit', 'In Approval') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -51,11 +51,11 @@
     <div class="exec-card card-waiting-dir">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-waiting-dir">verified_user</span>
-        <span class="exec-card-title">Waiting Director</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::t('dashboard.waiting_director', 'Waiting Director') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($waitingDirectorCount) }}</span>
-        <span class="exec-card-unit">In Approval</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.in_approval_unit', 'In Approval') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -68,11 +68,11 @@
     <div class="exec-card card-approved">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-approved">check_circle</span>
-        <span class="exec-card-title">Approved</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::status('approved', 'Approved') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($approvedCount) }}</span>
-        <span class="exec-card-unit">Documents</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.documents_unit', 'Documents') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -85,11 +85,11 @@
     <div class="exec-card card-rejected">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-rejected">cancel</span>
-        <span class="exec-card-title">Rejected</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::status('rejected', 'Rejected') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($rejectedCount) }}</span>
-        <span class="exec-card-unit">Documents</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.documents_unit', 'Documents') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -102,11 +102,11 @@
     <div class="exec-card card-review-due">
       <div class="exec-card-header">
         <span class="material-symbols-outlined icon-review-due">calendar_month</span>
-        <span class="exec-card-title">Review Due</span>
+        <span class="exec-card-title">{{ \App\Support\UiLocale::t('dashboard.review_due', 'Review Due') }}</span>
       </div>
       <div class="exec-card-body">
         <span class="exec-card-value">{{ number_format($reviewDue30) }}</span>
-        <span class="exec-card-unit">Next 30 Days</span>
+        <span class="exec-card-unit">{{ \App\Support\UiLocale::t('dashboard.next_30_days', 'Next 30 Days') }}</span>
       </div>
       <div class="exec-card-footer">
         <div class="progress-bar-container">
@@ -120,7 +120,7 @@
   <div class="charts-row">
     <!-- Left Panel: Approval Activity -->
     <div class="chart-container-card chart-main">
-      <h3 class="chart-card-title">Approval Activity</h3>
+      <h3 class="chart-card-title">{{ \App\Support\UiLocale::t('dashboard.approval_activity', 'Approval Activity') }}</h3>
       <div class="chart-wrapper">
         <canvas id="approvalActivityChart"></canvas>
       </div>
@@ -128,12 +128,12 @@
 
     <!-- Right Panel: Category Distribution -->
     <div class="chart-container-card chart-donut">
-      <h3 class="chart-card-title">Category Distribution</h3>
+      <h3 class="chart-card-title">{{ \App\Support\UiLocale::t('dashboard.category_dist', 'Category Distribution') }}</h3>
       <div class="chart-wrapper donut-wrapper" style="position: relative;">
         <canvas id="categoryDonutChart"></canvas>
         <div class="donut-center-text">
           <span class="donut-center-value">{{ number_format($totalDocCount) }}</span>
-          <span class="donut-center-label">Total Documents</span>
+          <span class="donut-center-label">{{ \App\Support\UiLocale::t('labels.total_documents', 'Total Documents') }}</span>
         </div>
       </div>
     </div>
@@ -143,18 +143,18 @@
   <div class="insight-row">
     <!-- Card A: Compliance Health -->
     <div class="insight-card">
-      <h4 class="insight-card-title">Compliance Health</h4>
+      <h4 class="insight-card-title">{{ \App\Support\UiLocale::t('dashboard.compliance_health', 'Compliance Health') }}</h4>
       <div class="insight-list">
         <div class="insight-item">
-          <span class="insight-label">Review Due (Next 30 Days)</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.review_due_30', 'Review Due (Next 30 Days)') }}</span>
           <span class="insight-value value-blue">{{ number_format($reviewDue30) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Overdue Review</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.overdue_review', 'Overdue Review') }}</span>
           <span class="insight-value {{ $overdueReview > 0 ? 'value-red' : 'value-gray' }}">{{ number_format($overdueReview) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Expired Documents</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.expired_docs', 'Expired Documents') }}</span>
           <span class="insight-value value-gray">{{ number_format($expiredDocuments) }}</span>
         </div>
       </div>
@@ -162,22 +162,22 @@
 
     <!-- Card B: Distribution Today -->
     <div class="insight-card">
-      <h4 class="insight-card-title">Distribution Today</h4>
+      <h4 class="insight-card-title">{{ \App\Support\UiLocale::t('dashboard.dist_today', 'Distribution Today') }}</h4>
       <div class="insight-list">
         <div class="insight-item">
-          <span class="insight-label">Preview</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.preview', 'Preview') }}</span>
           <span class="insight-value">{{ number_format($previewToday) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Download</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.download', 'Download') }}</span>
           <span class="insight-value">{{ number_format($downloadToday) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Controlled Copies</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.controlled_copies', 'Controlled Copies') }}</span>
           <span class="insight-value">{{ number_format($controlledCopyToday) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Master Downloads</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.master_downloads', 'Master Downloads') }}</span>
           <span class="insight-value">{{ number_format($masterDownloadToday) }}</span>
         </div>
       </div>
@@ -185,22 +185,22 @@
 
     <!-- Card C: Approval Performance -->
     <div class="insight-card">
-      <h4 class="insight-card-title">Approval Performance</h4>
+      <h4 class="insight-card-title">{{ \App\Support\UiLocale::t('dashboard.approval_perf', 'Approval Performance') }}</h4>
       <div class="insight-list">
         <div class="insight-item">
-          <span class="insight-label">Pending MR</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.pending_mr', 'Pending MR') }}</span>
           <span class="insight-value">{{ number_format($pendingMrCount) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Pending Director</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.pending_director', 'Pending Director') }}</span>
           <span class="insight-value">{{ number_format($pendingDirectorCount) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Approved Today</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.approved_today', 'Approved Today') }}</span>
           <span class="insight-value value-green">{{ number_format($approvedToday) }}</span>
         </div>
         <div class="insight-item">
-          <span class="insight-label">Rejected Today</span>
+          <span class="insight-label">{{ \App\Support\UiLocale::t('dashboard.rejected_today', 'Rejected Today') }}</span>
           <span class="insight-value value-red">{{ number_format($rejectedToday) }}</span>
         </div>
       </div>
@@ -208,23 +208,23 @@
 
     <!-- Card D: Quick Actions -->
     <div class="insight-card">
-      <h4 class="insight-card-title">Quick Actions</h4>
+      <h4 class="insight-card-title">{{ \App\Support\UiLocale::t('dashboard.quick_actions', 'Quick Actions') }}</h4>
       <div class="quick-actions-list">
         <a href="{{ route('documents.create') }}" class="btn btn-primary btn-block">
           <span class="material-symbols-outlined" style="font-size: 18px;">upload_file</span>
-          Upload New Document
+          {{ \App\Support\UiLocale::t('dashboard.upload_new_doc', 'Upload New Document') }}
         </a>
         <a href="{{ route('documents.index', ['status' => 'draft']) }}" class="btn btn-secondary btn-block">
           <span class="material-symbols-outlined" style="font-size: 18px;">draft</span>
-          Draft Container
+          {{ \App\Support\UiLocale::t('nav.draft_container', 'Draft Container') }}
         </a>
         <a href="{{ route('approval.index') }}" class="btn btn-secondary btn-block">
           <span class="material-symbols-outlined" style="font-size: 18px;">playlist_add_check</span>
-          Approval Queue
+          {{ \App\Support\UiLocale::t('nav.approval_queue', 'Approval Queue') }}
         </a>
         <a href="{{ route('documents.index') }}" class="btn btn-secondary btn-block">
           <span class="material-symbols-outlined" style="font-size: 18px;">search</span>
-          Browse Documents
+          {{ \App\Support\UiLocale::t('dashboard.browse_docs', 'Browse Documents') }}
         </a>
       </div>
     </div>
@@ -234,16 +234,16 @@
   <div class="bottom-row-grid">
     <!-- Left: Recent Activity -->
     <div class="bottom-card bottom-left">
-      <h3 class="bottom-card-title">Recent Activity</h3>
+      <h3 class="bottom-card-title">{{ \App\Support\UiLocale::t('dashboard.recent_activity', 'Recent Activity') }}</h3>
       <div class="table-container">
         <table class="table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Document</th>
-              <th>Version</th>
-              <th>By</th>
-              <th>Status</th>
+              <th>{{ \App\Support\UiLocale::t('dashboard.date', 'Date') }}</th>
+              <th>{{ \App\Support\UiLocale::t('distribution.document', 'Document') }}</th>
+              <th>{{ \App\Support\UiLocale::t('recycle.version', 'Version') }}</th>
+              <th>{{ \App\Support\UiLocale::t('dashboard.by', 'By') }}</th>
+              <th>{{ \App\Support\UiLocale::t('labels.status', 'Status') }}</th>
             </tr>
           </thead>
           <tbody>

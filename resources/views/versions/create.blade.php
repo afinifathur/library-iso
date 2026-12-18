@@ -409,6 +409,47 @@
                     @enderror
                 </div>
 
+                {{-- SOURCE LANGUAGE --}}
+                <div class="form-group">
+                    <label class="form-group-label">Bahasa Sumber Dokumen</label>
+                    <select name="source_language" class="modern-input">
+                        @php $revSrcLang = old('source_language', 'id'); @endphp
+                        <option value="id" {{ $revSrcLang === 'id' ? 'selected' : '' }}>Bahasa Indonesia (id)</option>
+                        <option value="en" {{ $revSrcLang === 'en' ? 'selected' : '' }}>English (en)</option>
+                        <option value="mixed" {{ $revSrcLang === 'mixed' ? 'selected' : '' }}>Campuran / Mixed (id + en)</option>
+                    </select>
+                </div>
+
+                {{-- MANDARIN TITLE (OPTIONAL) --}}
+                <div class="form-group">
+                    <label class="form-group-label">Judul Mandarin — 繁體中文標題 (Opsional)</label>
+                    <input type="text"
+                           name="translated_title"
+                           value="{{ old('translated_title') }}"
+                           maxlength="255"
+                           class="modern-input"
+                           placeholder="請輸入繁體中文文件標題（選填）">
+                    @error('translated_title')
+                        <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                {{-- MANDARIN TRANSLATED TEXT (OPTIONAL) --}}
+                <div class="form-group grid-full">
+                    <label class="form-group-label">Terjemahan Mandarin — 繁體中文 (Opsional)</label>
+                    <textarea name="translated_text"
+                              rows="8"
+                              class="modern-textarea"
+                              style="min-height: 160px;"
+                              placeholder="請在此貼上外部翻譯完成的繁體中文文件內容（選填）...">{{ old('translated_text') }}</textarea>
+                    <div class="textarea-helper">
+                        Terjemahan Mandarin akan terikat khusus pada versi revisi baru ini dan tidak menimpa terjemahan versi sebelumnya.
+                    </div>
+                    @error('translated_text')
+                        <div class="textarea-helper text-danger" style="color: #ef4444;">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 {{-- CHANGE NOTE --}}
                 <div class="form-group grid-full">
                     <label class="form-group-label">Catatan Perubahan <span class="required-star">*</span></label>

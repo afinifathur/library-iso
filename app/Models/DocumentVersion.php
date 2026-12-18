@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -61,6 +62,17 @@ class DocumentVersion extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(DocumentVersionTranslation::class, 'document_version_id');
+    }
+
+    public function zhTwTranslation(): HasOne
+    {
+        return $this->hasOne(DocumentVersionTranslation::class, 'document_version_id')
+            ->where('target_language', DocumentVersionTranslation::TARGET_ZH_TW);
     }
 
     /* ---------------------------

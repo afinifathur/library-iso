@@ -1,6 +1,6 @@
 @extends('layouts.iso')
 
-@section('title', 'Monitoring & Measuring Resources')
+@section('title', \App\Support\UiLocale::t('admin.measurement_assets_title', 'Monitoring & Measuring Resources'))
 
 @section('content')
 <style>

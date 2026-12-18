@@ -1,37 +1,37 @@
 @extends('layouts.iso')
 
-@section('title', 'Approval Queue')
+@section('title', \App\Support\UiLocale::t('admin.approval_queue_title', 'Approval Queue'))
 
 @section('content')
 <div class="container page-card">
     <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <div class="small-muted" style="font-size:0.95rem; color:#4b5563;">
-            Stage — <strong>{{ $stage ?? ($userRoleLabel ?? 'ALL') }}</strong>
+            {{ \App\Support\UiLocale::t('approval.stage', 'Stage') }} — <strong>{{ $stage ?? ($userRoleLabel ?? 'ALL') }}</strong>
         </div>
     </div>
 
     {{-- toolbar --}}
-    <div class="mb-3" style="display:flex;gap:8px;align-items:center;margin-top:1rem">
-        <a href="{{ route('drafts.index') }}" class="btn btn-primary"><span class="material-symbols-outlined" style="font-size:18px;">draft</span> Draft Container</a>
-        <button class="btn btn-secondary" onclick="location.reload()"><span class="material-symbols-outlined" style="font-size:18px;">refresh</span> Refresh</button>
+    <div class="mb-3" style="display:flex;gap:8px;align-items:center;margin-top:1rem;flex-wrap:wrap;">
+        <a href="{{ route('drafts.index') }}" class="btn btn-primary"><span class="material-symbols-outlined" style="font-size:18px;">draft</span> {{ \App\Support\UiLocale::t('nav.draft_container', 'Draft Container') }}</a>
+        <button class="btn btn-secondary" onclick="location.reload()"><span class="material-symbols-outlined" style="font-size:18px;">refresh</span> {{ \App\Support\UiLocale::t('approval.refresh', 'Refresh') }}</button>
 
-        <button id="compareSelectedBtn" class="btn btn-outline" style="margin-left:10px;"><span class="material-symbols-outlined" style="font-size:18px;">compare</span> Compare selected</button>
+        <button id="compareSelectedBtn" class="btn btn-outline" style="margin-left:10px;"><span class="material-symbols-outlined" style="font-size:18px;">compare</span> {{ \App\Support\UiLocale::t('approval.compare_selected', 'Compare selected') }}</button>
     </div>
 
-    <section class="table-responsive card-section card-inner" aria-labelledby="pendingTableTitle">
+    <section class="table-responsive card-section card-inner" aria-labelledby="pendingTableTitle" style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
         <h2 id="pendingTableTitle" class="sr-only">Pending approvals</h2>
 
         <table class="table" role="table" aria-label="Pending approvals" style="width:100%;border-collapse:collapse">
             <thead>
                 <tr>
                     <th style="width:30px"><input id="selectAll" type="checkbox" aria-label="Select all versions"></th>
-                    <th>Kode Dokumen</th>
-                    <th>Judul</th>
-                    <th>Departemen</th>
-                    <th>Versi</th>
-                    <th>Pengaju</th>
-                    <th>When</th>
-                    <th style="width:320px; white-space:nowrap;">Aksi</th>
+                    <th>{{ \App\Support\UiLocale::t('labels.doc_code', 'Kode Dokumen') }}</th>
+                    <th>{{ \App\Support\UiLocale::t('labels.doc_title', 'Judul') }}</th>
+                    <th>{{ \App\Support\UiLocale::t('labels.department', 'Departemen') }}</th>
+                    <th>{{ \App\Support\UiLocale::t('recycle.version', 'Versi') }}</th>
+                    <th>{{ \App\Support\UiLocale::t('recycle.submitter', 'Pengaju') }}</th>
+                    <th>{{ \App\Support\UiLocale::t('recycle.when', 'When') }}</th>
+                    <th style="width:320px; white-space:nowrap;">{{ \App\Support\UiLocale::t('labels.action', 'Aksi') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -97,10 +97,10 @@
                                        class="btn btn-outline action-open"
                                        aria-label="Open version {{ $versionLabel }}"
                                        data-version-id="{{ $versionIdAttr }}">
-                                        Open
+                                        {{ \App\Support\UiLocale::t('approval.open', 'Open') }}
                                     </a>
                                 @else
-                                    <button class="btn btn-outline" disabled>Open</button>
+                                    <button class="btn btn-outline" disabled>{{ \App\Support\UiLocale::t('approval.open', 'Open') }}</button>
                                 @endif
 
                                 {{-- Compare (single) --}}
@@ -110,10 +110,10 @@
                                        rel="noopener noreferrer"
                                        class="btn btn-outline action-compare"
                                        aria-label="Compare version {{ $versionLabel }}">
-                                        Compare
+                                        {{ \App\Support\UiLocale::t('approval.compare', 'Compare') }}
                                     </a>
                                 @else
-                                    <button class="btn btn-outline" disabled>Compare</button>
+                                    <button class="btn btn-outline" disabled>{{ \App\Support\UiLocale::t('approval.compare', 'Compare') }}</button>
                                 @endif
 
                                 {{-- Approve (form) - tombol sekarang default AKTIF --}}
@@ -124,7 +124,7 @@
                                     @csrf
                                     <button type="submit"
                                             class="btn btn-success btn-approve">
-                                        Approve
+                                        {{ \App\Support\UiLocale::t('approval.approve', 'Approve') }}
                                     </button>
                                 </form>
 
@@ -134,14 +134,14 @@
                                         data-version-id="{{ $v->id }}"
                                         data-doc-code="{{ $docCode }}"
                                         aria-label="Reject version {{ $versionLabel }}">
-                                    Reject
+                                    {{ \App\Support\UiLocale::t('approval.reject', 'Reject') }}
                                 </button>
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="small-muted">Tidak ada versi yang menunggu persetujuan.</td>
+                        <td colspan="8" class="small-muted">{{ \App\Support\UiLocale::t('approval.empty', 'Tidak ada versi yang menunggu persetujuan.') }}</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -165,7 +165,7 @@
        style="background:#fff;border-radius:8px;width:90%;max-width:680px;padding:18px;">
     <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center">
       <h3 id="rejectModalTitle" style="margin:0">
-          Alasan Reject <span id="rejectDocCode" class="fw-bold"></span>
+          {{ \App\Support\UiLocale::t('approval.reject_reason', 'Alasan Reject') }} <span id="rejectDocCode" class="fw-bold"></span>
       </h3>
       <button class="modal-close"
               type="button"

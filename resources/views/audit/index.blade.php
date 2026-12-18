@@ -1,9 +1,9 @@
 @extends('layouts.iso')
 
-@section('title', 'Audit Trail')
+@section('title', \App\Support\UiLocale::t('admin.audit_trail_title', 'Audit Trail'))
 
 @section('content')
-<h2>Audit Trail</h2>
+<h2>{{ \App\Support\UiLocale::t('admin.audit_trail_title', 'Audit Trail') }}</h2>
 <p>Recent file/version events (proxy for audit trail).</p>
 
 
