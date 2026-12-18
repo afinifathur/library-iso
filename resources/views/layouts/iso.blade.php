@@ -213,6 +213,10 @@
       font-weight: 600;
       color: #191b23;
       margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .iso-topbar-right {
       display: flex;
@@ -364,7 +368,7 @@
       .iso-sidebar-toggle { display: none; }
       .iso-sidebar { transform: translateX(-220px); }
       .iso-sidebar.open { transform: translateX(0); }
-      .iso-topbar { left: 0; padding-left: 56px; }
+      .iso-topbar { left: 0; padding: 0 12px 0 64px; gap: 8px; }
       .iso-shell { margin-left: 0; }
       .iso-main { padding: 14px 12px; }
     }

@@ -4,8 +4,10 @@
 
 @section('content')
 <style>
-  @media (min-width: 640px) { .pagination-wrapper nav > div:first-child { display: none !important; } }
-  @media (max-width: 639px) { .pagination-wrapper nav > div:last-child { display: none !important; } }
+  @media (min-width: 640px) { .pagination-wrapper nav > div:first-child { display: none !important; } .rw-search-col { grid-column: span 2; } }
+  @media (max-width: 639px) { .pagination-wrapper nav > div:last-child { display: none !important; } .rw-card { padding: 14px !important; } }
+  .rw-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pagination-wrapper { max-width: 100%; overflow-x: auto; }
   .pagination-wrapper nav p { display: none !important; }
   .pagination-wrapper nav > div:last-child { display: flex !important; justify-content: flex-end !important; }
   .pagination-wrapper nav span.relative.z-0 { display: inline-flex !important; gap: 8px !important; box-shadow: none !important; background: transparent !important; border: none !important; }
@@ -50,7 +52,7 @@
 </style>
 
 <div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
-  <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);">
+  <div class="rw-card" style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);min-width:0;max-width:100%;box-sizing:border-box;">
 
     {{-- Header --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
@@ -95,7 +97,7 @@
     {{-- Filter Bar --}}
     <form method="get" action="{{ route('relations.proposals.index') }}" style="margin-bottom:20px;padding:16px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:10px;align-items:end;">
-        <div style="grid-column: span 2;">
+        <div class="rw-search-col" style="min-width:0;">
           <label style="display:block;font-size:0.75rem;font-weight:600;color:#475569;margin-bottom:4px;">Cari Source / Target (Kode atau Judul)</label>
           <input type="text" name="search" class="rw-input" placeholder="Contoh: PJM.GUD-BHN.01 atau Kalibrasi..." value="{{ $filters['search'] ?? '' }}">
         </div>
@@ -168,7 +170,7 @@
     </form>
 
     {{-- Proposals Table --}}
-    <div style="overflow-x:auto;">
+    <div class="rw-table-wrap">
       <table style="width:100%;border-collapse:collapse;min-width:1040px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #e2e8f0;background:#f8fafc;">

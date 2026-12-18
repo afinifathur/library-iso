@@ -15,6 +15,7 @@
           display: none !important;
       }
   }
+  .pagination-wrapper { max-width: 100%; overflow-x: auto; }
   .pagination-wrapper nav p {
       display: none !important;
   }
@@ -133,7 +134,7 @@
 </style>
 
 <div style="width:100%;max-width:none;margin:0;padding:0;box-sizing:border-box;">
-  <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);">
+  <div style="background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(20,40,80,0.04);min-width:0;max-width:100%;box-sizing:border-box;">
 
     {{-- Header Area --}}
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
@@ -151,7 +152,7 @@
     <form method="get" action="{{ route('documents.index') }}" style="margin-bottom:20px;padding:16px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
         
-        <div style="flex:1;min-width:260px;">
+        <div style="flex:1 1 220px;min-width:0;">
           <input
             type="text"
             name="search"
@@ -161,7 +162,7 @@
           >
         </div>
 
-        <div style="min-width:200px;">
+        <div style="flex:1 1 180px;min-width:0;">
           <select name="department" class="select-modern">
             <option value="">-- Semua Departemen --</option>
             @foreach($departments as $d)
@@ -186,7 +187,7 @@
     </form>
 
     {{-- Documents Table --}}
-    <div style="overflow:auto;">
+    <div style="width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;">
       <table style="width:100%;border-collapse:collapse;min-width:1000px;">
         <thead>
           <tr style="text-align:left;border-bottom:2px solid #edf2f7;background:#f8fafc;">

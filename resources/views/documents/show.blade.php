@@ -924,13 +924,27 @@
 <style>
   .document-grid {
     display: grid;
-    grid-template-columns: 3fr 1fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
     gap: 20px;
     align-items: flex-start;
+    min-width: 0;
+  }
+  .document-grid > * {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #pdfViewerWrap, #plainTextWrapper, #plainTextContent {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #plainTextContent {
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
   @media (max-width: 991px) {
     .document-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .btn-small { display:inline-block; padding:4px 10px; border-radius:4px; text-decoration:none; font-size:12px; }

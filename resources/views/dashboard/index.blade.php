@@ -316,7 +316,8 @@
   --muted: #6b7280;
   --panel-border: #eef3f8;
 }
-.dashboard-container { width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; }
+.dashboard-container { width: 100%; max-width: none; margin: 0; padding: 0; box-sizing: border-box; min-width: 0; }
+.executive-cards > *, .charts-grid > *, .bottom-row-grid > *, .kpi-grid > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .dashboard-header h1 { margin: 0; font-size: 20px; }
 
@@ -593,7 +594,10 @@
   margin-bottom: 16px;
 }
 .table-container {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; text-align: left; font-size: 13px; }
